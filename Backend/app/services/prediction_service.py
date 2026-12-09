@@ -38,7 +38,9 @@ class PredictionService:
             if not os.path.exists(model_path):
                 raise FileNotFoundError(f"Model file not found at {model_path}")
 
-            self.model = BMnet().to(self.device)
+            # The checkpoint already holds the backbone weights, so skip the
+            # ImageNet download.
+            self.model = BMnet(pretrained=False).to(self.device)
             state_dict = torch.load(model_path, map_location=self.device)
             self.model.load_state_dict(state_dict)
             self.model.eval()

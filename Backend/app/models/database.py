@@ -11,4 +11,6 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
 
-from app.models import measurements, user, bmnet  
+# Imported for their side effect: registering the tables on Base.metadata.
+# bmnet is a PyTorch module, not a table, so it must not be imported here.
+from app.models import measurements, user  # noqa: E402,F401

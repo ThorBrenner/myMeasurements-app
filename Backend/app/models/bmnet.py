@@ -6,11 +6,20 @@ class BMnet(nn.Module):
     """
     Modelo para predição de medidas corporais usando 2 imagens (frontal e lateral) + altura e peso.
     """
-    def __init__(self):
+    def __init__(self, pretrained: bool = True):
+        """Build the network.
+
+        Parameters
+        ----------
+        pretrained : bool, default True
+            Initialize the backbones with ImageNet weights (downloads them on
+            first use). Pass ``False`` when loading a full checkpoint, which
+            already contains the backbone weights.
+        """
         super(BMnet, self).__init__()
 
         # Backbone com pesos pré-treinados
-        weights = MNASNet1_0_Weights.DEFAULT
+        weights = MNASNet1_0_Weights.DEFAULT if pretrained else None
         self.backbone_front = mnasnet1_0(weights=weights)
         self.backbone_side = mnasnet1_0(weights=weights)
 
