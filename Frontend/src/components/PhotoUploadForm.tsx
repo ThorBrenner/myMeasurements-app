@@ -9,6 +9,10 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/components/AuthContext";
 
+// Keep in sync with HEIGHT_RANGE_CM / WEIGHT_RANGE_KG in Backend/app/routers/measurements.py.
+const HEIGHT_RANGE_CM = [100, 250] as const;
+const WEIGHT_RANGE_KG = [25, 400] as const;
+
 interface UserDetails {
   gender: string;
   height: string;
@@ -70,15 +74,19 @@ export const PhotoUploadForm = () => {
     // Validate numeric fields
     if (
       userDetails.height &&
-      (isNaN(Number(userDetails.height)) || Number(userDetails.height) <= 0)
+      (isNaN(Number(userDetails.height)) ||
+        Number(userDetails.height) < HEIGHT_RANGE_CM[0] ||
+        Number(userDetails.height) > HEIGHT_RANGE_CM[1])
     ) {
-      newErrors.height = "Please enter a valid height";
+      newErrors.height = `Height must be between ${HEIGHT_RANGE_CM[0]} and ${HEIGHT_RANGE_CM[1]} cm`;
     }
     if (
       userDetails.weight &&
-      (isNaN(Number(userDetails.weight)) || Number(userDetails.weight) <= 0)
+      (isNaN(Number(userDetails.weight)) ||
+        Number(userDetails.weight) < WEIGHT_RANGE_KG[0] ||
+        Number(userDetails.weight) > WEIGHT_RANGE_KG[1])
     ) {
-      newErrors.weight = "Please enter a valid weight";
+      newErrors.weight = `Weight must be between ${WEIGHT_RANGE_KG[0]} and ${WEIGHT_RANGE_KG[1]} kg`;
     }
     if (
       userDetails.age &&
@@ -196,6 +204,10 @@ export const PhotoUploadForm = () => {
                   <option value="other">Other</option>
                 </select>
                 {errors.gender && <p className="text-sm text-red-600">{errors.gender}</p>}
+                <p className="text-xs text-gray-500">
+                  Male or female improves accuracy. With &quot;Other&quot;, only height, weight and
+                  the photos are used.
+                </p>
               </div>
 
               {/* Age */}
@@ -231,8 +243,8 @@ export const PhotoUploadForm = () => {
                   value={userDetails.height}
                   onChange={(e) => handleInputChange("height", e.target.value)}
                   placeholder="170"
-                  min="1"
-                  max="300"
+                  min={HEIGHT_RANGE_CM[0]}
+                  max={HEIGHT_RANGE_CM[1]}
                   className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors ${
                     errors.height ? "border-red-300 bg-red-50" : "border-gray-300"
                   }`}
@@ -252,8 +264,8 @@ export const PhotoUploadForm = () => {
                   value={userDetails.weight}
                   onChange={(e) => handleInputChange("weight", e.target.value)}
                   placeholder="70"
-                  min="1"
-                  max="500"
+                  min={WEIGHT_RANGE_KG[0]}
+                  max={WEIGHT_RANGE_KG[1]}
                   step="0.1"
                   className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors ${
                     errors.weight ? "border-red-300 bg-red-50" : "border-gray-300"
