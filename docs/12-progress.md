@@ -70,8 +70,8 @@ Formato: contexto, decisão, consequências.
 - **Consequência:** o ganho esperado na Fase 2 é alto e começa por corrigir o que impede o modelo de usar altura e peso (normalização). Qualquer modelo novo precisa bater 1,6 a 1,7 cm para valer a pena; o alvo realista é ficar bem abaixo disso.
 - **Experimento 1 (normalização):** melhor variante 2,01 e 2,17 cm, ainda pior que a regressão linear (1,62 e 1,74). Detalhes em [07-ml-model.md](07-ml-model.md). Próximo: modelar o resíduo sobre a regressão linear.
 - **Experimento 2 (resíduo sobre a regressão linear):** 1,35 e 1,58 cm sem gênero, 1,31 e 1,52 com gênero, contra 1,62 e 1,74 da regressão sozinha e 2,42 e 2,57 do `bmnet.pth` atual. As imagens ajudam, mas pouco. Detalhes em [07-ml-model.md](07-ml-model.md).
-- **Experimento 3 preparado:** notebook `ml/kaggle/bodym_finetune.ipynb` (backbone descongelado, recorte, augmentation, gênero). Falta o autor rodá-lo no Kaggle e trazer os `runs/*.json`. Só foi validado com teste de fumaça na CPU.
-- **Não feito:** treino do backbone (aguarda o Kaggle), gênero como entrada, augmentation; checagem da licença no texto do dataset; checagem de diversidade (gênero, idade, etnia) do BodyM.
+- **Experimento 3 (Kaggle, 4 rodadas, 1 semente):** recorte quase não muda nada (1,34 e 1,55); backbone treinado sem gênero piora (sobreajuste); a única rodada que melhora é a com gênero e augmentation (1,22 no Test A, 1,56 no Test B), sem evidência de superar o ridge com gênero (1,31 e 1,52). Detalhes em [07-ml-model.md](07-ml-model.md).
+- **Não feito:** repetir o fine-tuning com várias sementes e controles; gênero como entrada, augmentation; checagem da licença no texto do dataset; checagem de diversidade (gênero, idade, etnia) do BodyM.
 
 ## Testes e verificações executados (2026-12-09)
 

@@ -124,7 +124,7 @@ Leitura:
 
 Próximos passos candidatos: backbone descongelado com recorte e proporção corretos (as features do ImageNet foram feitas para fotos, não silhuetas), augmentation, perda L1.
 
-## Experimento 3: fine-tuning no Kaggle (preparado, não executado)
+## Experimento 3: fine-tuning no Kaggle (executado em 2026-12-09)
 
 Notebook: `ml/kaggle/bodym_finetune.ipynb`, **gerado** por `ml/kaggle/build_notebook.py` a partir de `ml/baseline_hw.py`, `ml/preprocess.py` e `ml/train_finetune.py` (rode o gerador de novo depois de editar esses scripts). Precisa de acelerador GPU e Internet ligada na sessão; baixa o BodyM do bucket público e os pesos ImageNet.
 
@@ -137,7 +137,28 @@ O que muda em relação ao experimento 2: recorte da silhueta pela caixa com pre
 | `C_unfrozen_aug` | treinado | sim | não |
 | `D_unfrozen_aug_gender` | treinado | sim | sim |
 
-`A` é conferência: deve ficar perto do experimento 2 (1,35 e 1,58 cm). Verificado aqui apenas com um teste de fumaça na CPU (1 época, sem pesos pré-treinados, subconjunto pequeno); **o desempenho no Kaggle não foi medido**, nem o tempo por época. Os resultados voltam em `runs/*.json` (baixar pelo painel Output e colocar em `ml/runs/`).
+`A` é conferência: deve ficar perto do experimento 2 (1,35 e 1,58 cm).
+
+Resultados (uma semente, 25 épocas, MAE médio em cm por foto; época e validação escolhidas por pessoa no treino):
+
+| Rodada | Melhor época | Validação | Test A | Test B |
+|---|---|---|---|---|
+| `A_frozen_crop` | 22 | 1,365 | 1,344 | 1,551 |
+| `B_unfrozen` | 3 | 1,589 | 1,529 | 1,723 |
+| `C_unfrozen_aug` | 1 | 1,594 | 1,609 | 1,726 |
+| `D_unfrozen_aug_gender` | 25 | 1,317 | **1,223** | 1,561 |
+| *Exp. 2, ridge, altura+peso* | | | *1,35* | *1,58* |
+| *Exp. 2, ridge, +gênero* | | | *1,31* | *1,52* |
+| *Regressão linear (altura, peso)* | | | *1,62* | *1,74* |
+
+Leitura:
+- **A conferência passou:** `A` ficou em 1,34 e 1,55, igual ao experimento 2. O recorte da silhueta, sozinho, quase não muda o erro (ganho de 0,03 no Test B).
+- **Treinar o backbone sem gênero piora (`B`, `C`).** A validação começa em 1,59 (cabeça ainda zerada, ou seja, a regressão linear) e **sobe** para 2,2 a 2,3 em `B` enquanto a perda de treino cai de 0,77 para 0,41: sobreajuste claro com 2.018 pessoas. A augmentation (`C`) atrasa o problema, mas a melhor época continua sendo a 1 (nada aprendido). O melhor de `B` e `C` é, na prática, a regressão linear.
+- **`D` (gênero + augmentation + backbone treinado) é o único que melhora:** 1,22 no Test A (melhor número até agora; exp. 2 com gênero: 1,31), principalmente em peito (2,31 contra 2,75) e cintura (1,98 contra 2,50). **Mas no Test B fica em 1,56, pior que o ridge com gênero (1,52)**, com ankle, calf e leg-length piores.
+- **Ressalvas importantes sobre `D`:** é uma única semente; a curva de validação é irregular (1,45 → 1,81 na época 8 → 1,32 na 25) e a melhor época é a última (a taxa de aprendizado só decai no fim do ciclo, então o ganho final pode ser efeito do agendador e não de aprendizado estável). `C` e `D` diferem só no gênero, mas se comportam de forma muito diferente, o que sugere alta variância. **Não há evidência suficiente de que `D` supere o ridge sobre features congeladas.**
+- Conclusão provisória: o modelo mais robusto até aqui continua sendo **features congeladas + resíduo ridge + gênero** (1,31 e 1,52 cm; determinístico, treina em segundos na CPU). Fine-tuning ainda não se pagou.
+
+Rodadas sugeridas se quiser insistir no fine-tuning: `D` com 3 sementes e 40 épocas; controles "congelado + gênero" e "treinado + gênero sem augmentation" (para saber o que causa o ganho do `D`); taxa do backbone menor (3e-5).
 
 ## Plano de treino (Kaggle)
 
