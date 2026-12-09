@@ -124,6 +124,21 @@ Leitura:
 
 Próximos passos candidatos: backbone descongelado com recorte e proporção corretos (as features do ImageNet foram feitas para fotos, não silhuetas), augmentation, perda L1.
 
+## Experimento 3: fine-tuning no Kaggle (preparado, não executado)
+
+Notebook: `ml/kaggle/bodym_finetune.ipynb`, **gerado** por `ml/kaggle/build_notebook.py` a partir de `ml/baseline_hw.py`, `ml/preprocess.py` e `ml/train_finetune.py` (rode o gerador de novo depois de editar esses scripts). Precisa de acelerador GPU e Internet ligada na sessão; baixa o BodyM do bucket público e os pesos ImageNet.
+
+O que muda em relação ao experimento 2: recorte da silhueta pela caixa com preenchimento quadrado (`ml/preprocess.py`, que a API deverá reutilizar), backbones ImageNet treinados em vez de congelados (lr 1e-4; cabeça 1e-3, OneCycle, AdamW, perda L1), augmentation na GPU (rotação ±5°, escala ±8%, deslocamento ±4%, erosão/dilatação de ~1 px para imitar defeitos do rembg), resíduo sobre a regressão linear mantido. Quatro rodadas (25 épocas cada), mesma divisão por pessoa:
+
+| Rodada | Backbone | Augmentation | Gênero |
+|---|---|---|---|
+| `A_frozen_crop` | congelado | não | não |
+| `B_unfrozen` | treinado | não | não |
+| `C_unfrozen_aug` | treinado | sim | não |
+| `D_unfrozen_aug_gender` | treinado | sim | sim |
+
+`A` é conferência: deve ficar perto do experimento 2 (1,35 e 1,58 cm). Verificado aqui apenas com um teste de fumaça na CPU (1 época, sem pesos pré-treinados, subconjunto pequeno); **o desempenho no Kaggle não foi medido**, nem o tempo por época. Os resultados voltam em `runs/*.json` (baixar pelo painel Output e colocar em `ml/runs/`).
+
 ## Plano de treino (Kaggle)
 
 O modelo é pequeno e treina em uma GPU T4 gratuita. Plano:
