@@ -13,7 +13,7 @@ Pesquisa de 2026-12-09 para decidir como melhorar o BMnet (ver [07-ml-model.md](
 
 ## O dataset atual (hipótese: BodyM)
 
-O BodyM, da Amazon, tem as mesmas 14 colunas do BMnet. Que o BMnet tenha sido treinado nele **continua sendo hipótese** (o código de treino não está no repositório). O nome do projeto, "Body Sim Learner", lembra o artigo que acompanha o dataset (inferência minha).
+O BodyM, da Amazon, tem as mesmas 14 colunas do BMnet, na mesma ordem (confirmado ao baixar os CSVs). Que o BMnet tenha sido treinado nele **continua sendo hipótese** (o código de treino não está no repositório). O nome do projeto, "Body Sim Learner", lembra o artigo que acompanha o dataset (inferência minha).
 
 Fatos:
 - 8.978 silhuetas frontais e laterais de 2.505 pessoas reais, com altura, peso e 14 medidas.

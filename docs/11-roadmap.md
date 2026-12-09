@@ -17,10 +17,11 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 
 ## Fase 1: medir o modelo
 
-- Recuperar ou refazer o pipeline de treino em `ml/`.
+- [x] Scripts de avaliação em `ml/` (`baseline_hw.py`, `eval_bmnet.py`) e dados do BodyM baixados em `ml/data/` (fora do git).
+- [ ] Recuperar ou refazer o pipeline de **treino** em `ml/` (próximo passo; o código de treino original não existe).
 - Decidir antes: o site será não comercial ou terá receita (afeta dataset e modelo de corpo; ver [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md)).
-- Definir dataset, divisão e métrica (erro médio absoluto em cm por medida).
-- Registrar a linha de base do `bmnet.pth` atual.
+- [x] Dataset, divisão e métrica definidos: BodyM, Test A e B oficiais, MAE em cm por medida.
+- [x] Linha de base registrada em [07-ml-model.md](07-ml-model.md): o `bmnet.pth` atual (2,42 e 2,57 cm) é pior que a regressão linear só com altura e peso (1,62 e 1,74 cm).
 
 ## Fase 2: melhorar a precisão
 
