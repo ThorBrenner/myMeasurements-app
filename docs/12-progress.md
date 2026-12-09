@@ -68,7 +68,8 @@ Formato: contexto, decisão, consequências.
 - `ml/baseline_hw.py` e `ml/eval_bmnet.py` medem o MAE por medida. Resultados completos em [07-ml-model.md](07-ml-model.md).
 - **Achado:** o `bmnet.pth` atual tem MAE médio de 2,42 cm (Test A) e 2,57 cm (Test B), pior que uma regressão linear só com altura e peso (1,62 e 1,74 cm). A altura, mesmo sendo entrada, sai com erro de 3,7 cm.
 - **Consequência:** o ganho esperado na Fase 2 é alto e começa por corrigir o que impede o modelo de usar altura e peso (normalização). Qualquer modelo novo precisa bater 1,6 a 1,7 cm para valer a pena; o alvo realista é ficar bem abaixo disso.
-- **Não feito:** o treino em si; checagem da licença no texto do dataset; checagem de diversidade (gênero, idade, etnia) do BodyM.
+- **Experimento 1 (normalização):** melhor variante 2,01 e 2,17 cm, ainda pior que a regressão linear (1,62 e 1,74). Detalhes em [07-ml-model.md](07-ml-model.md). Próximo: modelar o resíduo sobre a regressão linear.
+- **Não feito:** treino do backbone, gênero como entrada, augmentation; checagem da licença no texto do dataset; checagem de diversidade (gênero, idade, etnia) do BodyM.
 
 ## Testes e verificações executados (2026-12-09)
 

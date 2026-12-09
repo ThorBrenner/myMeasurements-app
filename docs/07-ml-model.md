@@ -79,6 +79,26 @@ python ml/baseline_hw.py      # regressão linear e média do treino
 python ml/eval_bmnet.py       # bmnet.pth + regressão por foto
 ```
 
+## Experimento 1: normalização (2026-12-09)
+
+`ml/train_head.py`. O backbone é congelado, então calculei as features uma vez (com os pesos do `bmnet.pth`) e treinei só a cabeça, a mesma do BMnet (MSE, Adam 1e-3, até 80 épocas). Validação por pessoa (10% do treino) para escolher a época; testes A e B só para relatar. Média de 3 sementes, MAE médio em cm por foto:
+
+| Variante | Test A | Test B | Altura (A / B) |
+|---|---|---|---|
+| Nada normalizado (como o modelo atual) | 2,10 ± 0,04 | 2,30 ± 0,04 | 3,07 / 3,49 |
+| Altura e peso padronizados | 2,46 ± 0,03 | 2,72 ± 0,01 | 4,55 / 5,08 |
+| Entradas e alvos padronizados | **2,01 ± 0,07** | **2,17 ± 0,06** | 2,58 / 3,03 |
+| *Referência: regressão linear só com altura e peso* | *1,62* | *1,74* | *0,98 / 1,53* |
+
+Leitura:
+- Retreinar a cabeça sem mudar nada dá 2,10 e 2,30 cm, ligeiramente melhor que o `bmnet.pth` (2,42 e 2,57), então o pipeline reproduz o nível do modelo atual.
+- Padronizar só as entradas **piora** (2,46 e 2,72). Padronizar entradas e alvos melhora pouco (2,01 e 2,17).
+- **A hipótese de que a falta de normalização explica o erro de altura estava incompleta:** mesmo normalizado, o erro de altura fica em 2,6 a 3,0 cm, contra 1,0 a 1,5 da regressão linear.
+- Com alvos padronizados o melhor ponto de validação ocorre nas épocas 4 a 14, e o erro de validação sobe depois: a cabeça sobreajusta rápido nas 2.560 features de imagem (2.018 pessoas).
+- Nenhuma variante chega perto da regressão linear (1,62 e 1,74). As features de imagem congeladas do ImageNet, com esta cabeça, parecem prejudicar mais do que ajudar.
+
+Próximo experimento sugerido: modelar o **resíduo** sobre a regressão linear de altura, peso (e gênero), de modo que as imagens só corrijam o que altura e peso não explicam, com regularização forte nas features de imagem.
+
 ## Plano de treino (Kaggle)
 
 O modelo é pequeno e treina em uma GPU T4 gratuita. Plano:
