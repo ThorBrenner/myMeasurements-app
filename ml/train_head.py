@@ -75,7 +75,7 @@ def extract_features(data_dir: Path, weights: Path, split: str, cache: Path) -> 
 
 
 def make_head() -> nn.Sequential:
-    """The same head as ``BMnet.fc``."""
+    """Build the same head as ``BMnet.fc``."""
     return nn.Sequential(
         nn.Linear(1280 * 2 + 2, 512),
         nn.ReLU(),
