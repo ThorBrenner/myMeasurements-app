@@ -1,3 +1,4 @@
+import { API_URL, getErrorMessage } from "@/lib/api";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,7 +112,7 @@ export const PhotoUploadForm = () => {
         throw new Error("Authentication token not found");
       }
 
-      const response = await fetch('http://localhost:8000/measurements/upload-photos', {
+      const response = await fetch(`${API_URL}/measurements/upload-photos`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -129,9 +130,9 @@ export const PhotoUploadForm = () => {
       toast.success("Photos uploaded and measurements calculated successfully!");
       navigate('/dashboard', { state: { measurements: data.measurement } });
 
-    } catch (error: any) {
+    } catch (error) {
       console.error('Upload error:', error);
-      toast.error(`Upload failed: ${error.message}`);
+      toast.error(`Upload failed: ${getErrorMessage(error)}`);
     } finally {
       setIsUploading(false);
     }

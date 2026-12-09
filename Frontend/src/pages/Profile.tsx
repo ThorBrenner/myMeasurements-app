@@ -1,3 +1,4 @@
+import { API_URL } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +32,7 @@ const Profile = () => {
         const token = localStorage.getItem("token");
         if (!token) throw new Error("Authentication token not found");
 
-        const response = await fetch("http://localhost:8000/measurements/", {
+        const response = await fetch(`${API_URL}/measurements/`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,

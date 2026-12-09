@@ -1,3 +1,4 @@
+import { API_URL, getErrorMessage } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -96,7 +97,7 @@ export const MeasurementHistory = () => {
       const token = localStorage.getItem("token");
       if (!token) throw new Error("Authentication token not found");
 
-      const response = await fetch("http://localhost:8000/measurements/", {
+      const response = await fetch(`${API_URL}/measurements/`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -108,9 +109,9 @@ export const MeasurementHistory = () => {
 
       const data = await response.json();
       setMeasurements(data);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error fetching measurements:", error);
-      toast.error(`Failed to load measurements: ${error.message}`);
+      toast.error(`Failed to load measurements: ${getErrorMessage(error)}`);
     } finally {
       setIsLoading(false);
     }

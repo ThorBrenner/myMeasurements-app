@@ -1,3 +1,4 @@
+import { API_URL } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Ruler, Scale } from "lucide-react";
@@ -80,6 +81,9 @@ const getMeasurementColor = (index: number): string => {
   return colors[index % colors.length];
 };
 
+/** A measurement row as returned by the API (numeric fields may be null). */
+type RawMeasurement = { timestamp: string } & Record<string, string | number | null>;
+
 export const MeasurementDisplay = ({
   measurements: propMeasurements
 }: {
@@ -110,7 +114,7 @@ export const MeasurementDisplay = ({
       const token = localStorage.getItem("token");
       if (!token) throw new Error("No token found");
 
-      const response = await fetch("http://localhost:8000/measurements/", {
+      const response = await fetch(`${API_URL}/measurements/`, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json"
@@ -119,8 +123,8 @@ export const MeasurementDisplay = ({
 
       if (!response.ok) throw new Error("Failed to fetch measurements");
 
-      const data = await response.json();
-      const latest = data.reduce((a: any, b: any) =>
+      const data: RawMeasurement[] = await response.json();
+      const latest = data.reduce((a, b) =>
         new Date(a.timestamp) > new Date(b.timestamp) ? a : b
       );
 
