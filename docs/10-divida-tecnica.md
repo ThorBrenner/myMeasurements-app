@@ -1,6 +1,6 @@
 # Dívida técnica e riscos
 
-Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Resolvido" estão no código da branch `feature/phase-0-foundation`, **ainda sem commit**. Prioridade: **P0** bloqueia a publicação, **P1** afeta qualidade ou confiabilidade, **P2** limpeza.
+Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Resolvido" estão commitados na branch `feature/phase-0-foundation` (sem push), exceto os de Docker, ainda sem commit. Prioridade: **P0** bloqueia a publicação, **P1** afeta qualidade ou confiabilidade, **P2** limpeza.
 
 ## P0: segurança e publicação
 
@@ -50,7 +50,7 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | # | Problema | Onde / ação |
 |---|---|---|
 | 24 | Python global com `torch` 2.7.1 e `torchvision` 0.21.0 incompatíveis: o backend nem importa (`operator torchvision::nms does not exist`) | Usar o venv do projeto (`Backend/.venv`, par 2.7.1 + 0.22.1). Documentado em [09-ambiente-e-execucao.md](09-ambiente-e-execucao.md) |
-| 25 | Código legado fora do Black/Ruff (18 arquivos no Black, 29 avisos no Ruff) e do Prettier (32 arquivos) | Commit de formatação separado, **pendente** |
+| 25 | **Resolvido (Fase 0).** Código legado fora do Black/Ruff e do Prettier | Commit `style:` aplicado |
 | 26 | `.env` e senha antiga continuam no **histórico** do git | Rotacionar credenciais; avaliar limpar histórico antes de tornar o repositório público |
 | 27 | Migration `0001` e `docker-compose.yml` não testados em PostgreSQL/Docker | Rodar `docker compose up --build` e `alembic stamp head` no banco existente |
 | 28 | `Backend/Dockerfile` usava Python 3.9, mas o código foi desenvolvido em 3.10 | Atualizado para 3.10 |

@@ -4,7 +4,7 @@ Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho q
 
 ## Estado atual
 
-- **2026-12-09 (Fase 0, branch `feature/phase-0-foundation`, nada commitado):**
+- **2026-12-09 (Fase 0, branch `feature/phase-0-foundation`, 8 commits locais, sem push; os arquivos Docker ainda não foram commitados):**
   - Git: `Backend/.env` e todos os `.pyc` saíram do índice (arquivos locais preservados); `.gitignore` cobre `.env`, caches Python, uploads e artefatos de ML.
   - Backend: `SECRET_KEY` obrigatória e `CORS_ORIGINS` por ambiente; endpoints `/predict`, `/predict-multi` e `/segment` removidos; `get_db` e `get_current_user` com definição única; `BMnet(pretrained=False)` ao carregar checkpoint; camada de banco desacoplada do PyTorch; Alembic com a migration `0001`; `create_all` removido do startup.
   - Frontend: `API_URL` central (`src/lib/api.ts`), logs de token removidos, `any` trocado por tipos, `require` do Tailwind trocado por `import`, proxy temporário removido.
@@ -39,7 +39,7 @@ Formato: contexto, decisão, consequências.
 - **Decisão**: o schema muda só por migrations; `create_all` saiu do startup. O container roda `alembic upgrade head` ao iniciar.
 - **Consequências**: bancos criados antes precisam de `alembic stamp head` uma vez.
 
-### ADR-007: Formatação do legado em commit separado (2026-12-09)
+### ADR-007: Formatação do legado em commit separado (2026-12-09, aplicada)
 
 - **Contexto**: aplicar Black, Ruff e Prettier ao código existente mudaria dezenas de arquivos e esconderia as mudanças funcionais.
 - **Decisão**: não formatar o legado junto da Fase 0. Quando os commits forem autorizados: primeiro as mudanças funcionais, depois um commit `style: apply black, ruff and prettier`.
@@ -74,12 +74,15 @@ Formato: contexto, decisão, consequências.
 | `npm run build` com `VITE_API_URL` customizada | build ok; a URL aparece no bundle |
 | `pre-commit install-hooks` e hooks `detect-private-key`, `check-yaml`, `check-json`, `check-merge-conflict` | ok |
 
-**Não executado:** migration em PostgreSQL; `docker compose up --build` (Docker indisponível); CI no GitHub (nenhum push); Black e Prettier no código legado (só validados na cópia); testes de frontend (não existem).
+Depois da formatação do legado (commit `style:`): Ruff e Black limpos, 17 testes, Prettier limpo, ESLint 0 erros, tsc e build ok.
+
+**Não executado:** migration em PostgreSQL; `docker compose up --build` (a primeira tentativa falhou com disco cheio; depois o engine do Docker não respondeu); CI no GitHub (nenhum push); testes de frontend (não existem).
 
 ## Bloqueios e decisões pendentes do autor
 
 - **Comercial ou não?** O site terá receita? Define se o BodyM (uso não comercial) e modelos de corpo como o SMPL (licença comercial paga) podem ser usados. Ver [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md).
 - **Credenciais antigas:** a senha de banco que estava em `Backend/.env` e no compose (`123456`) e a chave JWT literal ficaram no histórico do git. Trocar onde forem reais.
-- **Commits:** nada foi commitado. Plano sugerido, em commits separados: (1) remoção de `.env` e `.pyc` do índice e `.gitignore`; (2) backend: segredos, CORS, endpoints legados, dedupe; (3) Alembic; (4) frontend; (5) Docker e compose; (6) testes e CI; (7) docs; (8) `style:` com a formatação.
+- **Commits:** feitos 8 de 9, com a identidade Git do autor e sem trailers de IA: `chore` (índice e `.gitignore`), `feat(backend)`, `refactor(ml)`, `feat(db)`, `feat(frontend)`, `test`, `docs`, `style`. **Falta** o `build(docker)` (`docker-compose.yml`, os dois `Dockerfile`, os dois `.dockerignore` e `.env.example` da raiz), que espera o teste dos containers. Nada foi enviado ao GitHub.
+- **Docker:** reiniciar o Docker Desktop e executar `docker compose up --build` na raiz (precisa de `.env` na raiz; o modelo está em `.env.example`).
 
 - Código e dados de treino do BMnet não foram encontrados no repositório (ver [07-ml-model.md](07-ml-model.md)).
