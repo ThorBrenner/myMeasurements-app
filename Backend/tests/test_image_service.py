@@ -73,6 +73,25 @@ def test_uncertain_matte_is_not_taken_for_a_person(monkeypatch):
         asyncio.run(service.process_image(_png_bytes()))
 
 
+def test_extract_mask_returns_the_full_frame_binary_silhouette(monkeypatch):
+    service = ImageService()
+    monkeypatch.setattr(service, "_remove_background", _fake_remove())
+    mask = service.extract_mask(_png_bytes())
+    assert mask.shape == (160, 80) and mask.dtype == np.uint8
+    assert set(np.unique(mask).tolist()) == {0, 255}
+    assert mask[80, 40] == 255 and mask[5, 5] == 0
+
+
+def test_segment_reports_confidence_without_rejecting(monkeypatch):
+    service = ImageService()
+    soft = np.full((160, 80, 4), 100, dtype=np.uint8)
+    monkeypatch.setattr(
+        service, "_remove_background", lambda _image: Image.fromarray(soft, mode="RGBA")
+    )
+    mask, confidence = service.segment(_png_bytes())  # no exception
+    assert confidence == 0.0 and not mask.any()
+
+
 def test_mask_confidence_values():
     service = ImageService()
     crisp = np.zeros((10, 10, 4), dtype=np.uint8)

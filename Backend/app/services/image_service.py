@@ -53,18 +53,7 @@ class ImageService:
             If no silhouette is found after removing the background.
         """
         try:
-            image = Image.open(io.BytesIO(image_data))
-            image = ImageOps.exif_transpose(image)
-            if image.mode != "RGB":
-                image = image.convert("RGB")
-
-            segmented = self._remove_background(image)
-            if self._mask_confidence(segmented) < MIN_MASK_CONFIDENCE:
-                raise NoPersonFoundError(
-                    "Could not clearly find a person in the photo. "
-                    "Use a plain background and show your full body."
-                )
-            crop = crop_to_square(self._create_body_mask(segmented))
+            crop = crop_to_square(self.extract_mask(image_data))
             if not crop.any():
                 raise NoPersonFoundError("No person was found in the photo")
             return to_tensor(crop)
@@ -73,6 +62,44 @@ class ImageService:
         except Exception as e:
             logger.error(f"Error processing image: {e}")
             raise
+
+    def segment(self, image_data: bytes) -> tuple[np.ndarray, float]:
+        """Segment the photo and return ``(binary_mask, confidence)``.
+
+        Unlike :meth:`extract_mask` this never rejects a photo; it is meant for
+        tools that want to inspect or recalibrate the confidence threshold.
+        """
+        image = ImageOps.exif_transpose(Image.open(io.BytesIO(image_data)))
+        if image.mode != "RGB":
+            image = image.convert("RGB")
+        segmented = self._remove_background(image)
+        return self._create_body_mask(segmented), self._mask_confidence(segmented)
+
+    def extract_mask(self, image_data: bytes) -> np.ndarray:
+        """Segment the person and return the full-frame binary silhouette.
+
+        Parameters
+        ----------
+        image_data : bytes
+            Raw image file bytes.
+
+        Returns
+        -------
+        np.ndarray
+            ``uint8`` array ``(H, W)`` of the oriented photo, 255 for body.
+
+        Raises
+        ------
+        NoPersonFoundError
+            If the segmentation is too uncertain to be a person.
+        """
+        mask, confidence = self.segment(image_data)
+        if confidence < MIN_MASK_CONFIDENCE:
+            raise NoPersonFoundError(
+                "Could not clearly find a person in the photo. "
+                "Use a plain background and show your full body."
+            )
+        return mask
 
     def _remove_background(self, image: Image.Image) -> Image.Image:
         """Remove the background and return an RGBA image (alpha = body)."""
