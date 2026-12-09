@@ -1,0 +1,13 @@
+# Keep secrets, caches and local data out of the image (the build context is Backend/).
+.env
+.env.*
+!.env.example
+**/__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+tests/
+uploads/
+temp/
+.git

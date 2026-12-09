@@ -76,7 +76,9 @@ Formato: contexto, decisão, consequências.
 
 Depois da formatação do legado (commit `style:`): Ruff e Black limpos, 17 testes, Prettier limpo, ESLint 0 erros, tsc e build ok.
 
-**Não executado:** migration em PostgreSQL; `docker compose up --build` (a primeira tentativa falhou com disco cheio; depois o engine do Docker não respondeu); CI no GitHub (nenhum push); testes de frontend (não existem).
+**Docker validado (2026-12-09):** `docker compose up --build` sobe os 3 containers; a migration 0001 roda no PostgreSQL; `/health` retorna `model_loaded: true`; registro, login e rota autenticada funcionam (testados por dentro do container); o frontend responde 200 em `http://localhost/` (porta 80). Observação: a porta 8000 do host pode estar ocupada por outro processo (o VS Code, nesta máquina), o que impede o acesso do navegador à API.
+
+**Não executado:** CI no GitHub (nenhum push); testes de frontend (não existem).
 
 ## Bloqueios e decisões pendentes do autor
 
