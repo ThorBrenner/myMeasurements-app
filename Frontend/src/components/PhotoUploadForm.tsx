@@ -9,7 +9,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/components/AuthContext";
 
-
 interface UserDetails {
   gender: string;
   height: string;
@@ -23,25 +22,25 @@ export const PhotoUploadForm = () => {
   const [frontPhoto, setFrontPhoto] = useState<File | null>(null);
   const [sidePhoto, setSidePhoto] = useState<File | null>(null);
   const [userDetails, setUserDetails] = useState<UserDetails>({
-    gender: '',
-    height: '',
-    weight: '',
-    age: ''
+    gender: "",
+    height: "",
+    weight: "",
+    age: "",
   });
   const [isUploading, setIsUploading] = useState(false);
   const [errors, setErrors] = useState<Partial<UserDetails>>({});
 
   // Verificar se o usuário está autenticado
   if (!isAuthenticated) {
-    navigate('/login');
+    navigate("/login");
     return null;
   }
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, type: 'front' | 'side') => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, type: "front" | "side") => {
     const file = event.target.files?.[0];
     if (file) {
-      if (file.type.startsWith('image/')) {
-        if (type === 'front') {
+      if (file.type.startsWith("image/")) {
+        if (type === "front") {
           setFrontPhoto(file);
         } else {
           setSidePhoto(file);
@@ -53,30 +52,41 @@ export const PhotoUploadForm = () => {
   };
 
   const handleInputChange = (field: keyof UserDetails, value: string) => {
-    setUserDetails(prev => ({ ...prev, [field]: value }));
+    setUserDetails((prev) => ({ ...prev, [field]: value }));
     // Clear error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
   const validateForm = (): boolean => {
     const newErrors: Partial<UserDetails> = {};
 
-    if (!userDetails.gender) newErrors.gender = 'Gender is required';
-    if (!userDetails.height) newErrors.height = 'Height is required';
-    if (!userDetails.weight) newErrors.weight = 'Weight is required';
-    if (!userDetails.age) newErrors.age = 'Age is required';
+    if (!userDetails.gender) newErrors.gender = "Gender is required";
+    if (!userDetails.height) newErrors.height = "Height is required";
+    if (!userDetails.weight) newErrors.weight = "Weight is required";
+    if (!userDetails.age) newErrors.age = "Age is required";
 
     // Validate numeric fields
-    if (userDetails.height && (isNaN(Number(userDetails.height)) || Number(userDetails.height) <= 0)) {
-      newErrors.height = 'Please enter a valid height';
+    if (
+      userDetails.height &&
+      (isNaN(Number(userDetails.height)) || Number(userDetails.height) <= 0)
+    ) {
+      newErrors.height = "Please enter a valid height";
     }
-    if (userDetails.weight && (isNaN(Number(userDetails.weight)) || Number(userDetails.weight) <= 0)) {
-      newErrors.weight = 'Please enter a valid weight';
+    if (
+      userDetails.weight &&
+      (isNaN(Number(userDetails.weight)) || Number(userDetails.weight) <= 0)
+    ) {
+      newErrors.weight = "Please enter a valid weight";
     }
-    if (userDetails.age && (isNaN(Number(userDetails.age)) || Number(userDetails.age) <= 12 || Number(userDetails.age) > 120)) {
-      newErrors.age = 'Please enter a valid age';
+    if (
+      userDetails.age &&
+      (isNaN(Number(userDetails.age)) ||
+        Number(userDetails.age) <= 12 ||
+        Number(userDetails.age) > 120)
+    ) {
+      newErrors.age = "Please enter a valid age";
     }
 
     setErrors(newErrors);
@@ -99,23 +109,23 @@ export const PhotoUploadForm = () => {
     setIsUploading(true);
 
     const formData = new FormData();
-    formData.append('front_photo', frontPhoto);
-    formData.append('side_photo', sidePhoto);
-    formData.append('gender', userDetails.gender);
-    formData.append('height', userDetails.height);
-    formData.append('weight', userDetails.weight);
-    formData.append('age', userDetails.age);
+    formData.append("front_photo", frontPhoto);
+    formData.append("side_photo", sidePhoto);
+    formData.append("gender", userDetails.gender);
+    formData.append("height", userDetails.height);
+    formData.append("weight", userDetails.weight);
+    formData.append("age", userDetails.age);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem("token");
       if (!token) {
         throw new Error("Authentication token not found");
       }
 
       const response = await fetch(`${API_URL}/measurements/upload-photos`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: formData,
       });
@@ -126,19 +136,24 @@ export const PhotoUploadForm = () => {
       }
 
       const data = await response.json();
-      
-      toast.success("Photos uploaded and measurements calculated successfully!");
-      navigate('/dashboard', { state: { measurements: data.measurement } });
 
+      toast.success("Photos uploaded and measurements calculated successfully!");
+      navigate("/dashboard", { state: { measurements: data.measurement } });
     } catch (error) {
-      console.error('Upload error:', error);
+      console.error("Upload error:", error);
       toast.error(`Upload failed: ${getErrorMessage(error)}`);
     } finally {
       setIsUploading(false);
     }
   };
 
-  const isFormValid = frontPhoto && sidePhoto && userDetails.gender && userDetails.height && userDetails.weight && userDetails.age;
+  const isFormValid =
+    frontPhoto &&
+    sidePhoto &&
+    userDetails.gender &&
+    userDetails.height &&
+    userDetails.weight &&
+    userDetails.age;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-12 px-4">
@@ -160,7 +175,7 @@ export const PhotoUploadForm = () => {
               <Users className="h-6 w-6 text-indigo-600 mr-3" />
               <h2 className="text-2xl font-semibold text-gray-900">Personal Information</h2>
             </div>
-            
+
             <div className="grid md:grid-cols-2 gap-6">
               {/* Gender */}
               <div className="space-y-2">
@@ -170,9 +185,9 @@ export const PhotoUploadForm = () => {
                 <select
                   id="gender"
                   value={userDetails.gender}
-                  onChange={(e) => handleInputChange('gender', e.target.value)}
+                  onChange={(e) => handleInputChange("gender", e.target.value)}
                   className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors ${
-                    errors.gender ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                    errors.gender ? "border-red-300 bg-red-50" : "border-gray-300"
                   }`}
                 >
                   <option value="">Select gender</option>
@@ -193,12 +208,12 @@ export const PhotoUploadForm = () => {
                   type="number"
                   id="age"
                   value={userDetails.age}
-                  onChange={(e) => handleInputChange('age', e.target.value)}
+                  onChange={(e) => handleInputChange("age", e.target.value)}
                   placeholder="25"
                   min="1"
                   max="120"
                   className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors ${
-                    errors.age ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                    errors.age ? "border-red-300 bg-red-50" : "border-gray-300"
                   }`}
                 />
                 {errors.age && <p className="text-sm text-red-600">{errors.age}</p>}
@@ -214,12 +229,12 @@ export const PhotoUploadForm = () => {
                   type="number"
                   id="height"
                   value={userDetails.height}
-                  onChange={(e) => handleInputChange('height', e.target.value)}
+                  onChange={(e) => handleInputChange("height", e.target.value)}
                   placeholder="170"
                   min="1"
                   max="300"
                   className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors ${
-                    errors.height ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                    errors.height ? "border-red-300 bg-red-50" : "border-gray-300"
                   }`}
                 />
                 {errors.height && <p className="text-sm text-red-600">{errors.height}</p>}
@@ -235,13 +250,13 @@ export const PhotoUploadForm = () => {
                   type="number"
                   id="weight"
                   value={userDetails.weight}
-                  onChange={(e) => handleInputChange('weight', e.target.value)}
+                  onChange={(e) => handleInputChange("weight", e.target.value)}
                   placeholder="70"
                   min="1"
                   max="500"
                   step="0.1"
                   className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors ${
-                    errors.weight ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                    errors.weight ? "border-red-300 bg-red-50" : "border-gray-300"
                   }`}
                 />
                 {errors.weight && <p className="text-sm text-red-600">{errors.weight}</p>}
@@ -260,21 +275,25 @@ export const PhotoUploadForm = () => {
               {/* Front Photo Upload */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium text-gray-900">Front Photo</h3>
-                <p className="text-sm text-gray-600 mb-4">Upload a front-facing photo of your full body</p>
-                
+                <p className="text-sm text-gray-600 mb-4">
+                  Upload a front-facing photo of your full body
+                </p>
+
                 <div className="relative">
                   <input
                     id="front-photo"
                     type="file"
                     accept="image/*"
-                    onChange={(e) => handleFileChange(e, 'front')}
+                    onChange={(e) => handleFileChange(e, "front")}
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                   />
-                  <div className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${
-                    frontPhoto 
-                      ? 'border-green-300 bg-green-50' 
-                      : 'border-gray-300 hover:border-indigo-400 hover:bg-indigo-50'
-                  }`}>
+                  <div
+                    className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${
+                      frontPhoto
+                        ? "border-green-300 bg-green-50"
+                        : "border-gray-300 hover:border-indigo-400 hover:bg-indigo-50"
+                    }`}
+                  >
                     {frontPhoto ? (
                       <div className="space-y-3">
                         <ImageIcon className="h-12 w-12 text-green-600 mx-auto" />
@@ -290,7 +309,9 @@ export const PhotoUploadForm = () => {
                       <div className="space-y-3">
                         <Upload className="h-12 w-12 text-gray-400 mx-auto" />
                         <div>
-                          <p className="text-lg font-medium text-gray-700">Click to upload front photo</p>
+                          <p className="text-lg font-medium text-gray-700">
+                            Click to upload front photo
+                          </p>
                           <p className="text-sm text-gray-500">PNG, JPG up to 10MB</p>
                         </div>
                       </div>
@@ -302,21 +323,25 @@ export const PhotoUploadForm = () => {
               {/* Side Photo Upload */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium text-gray-900">Side Photo</h3>
-                <p className="text-sm text-gray-600 mb-4">Upload a side-facing photo of your full body</p>
-                
+                <p className="text-sm text-gray-600 mb-4">
+                  Upload a side-facing photo of your full body
+                </p>
+
                 <div className="relative">
                   <input
                     id="side-photo"
                     type="file"
                     accept="image/*"
-                    onChange={(e) => handleFileChange(e, 'side')}
+                    onChange={(e) => handleFileChange(e, "side")}
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                   />
-                  <div className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${
-                    sidePhoto 
-                      ? 'border-green-300 bg-green-50' 
-                      : 'border-gray-300 hover:border-indigo-400 hover:bg-indigo-50'
-                  }`}>
+                  <div
+                    className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${
+                      sidePhoto
+                        ? "border-green-300 bg-green-50"
+                        : "border-gray-300 hover:border-indigo-400 hover:bg-indigo-50"
+                    }`}
+                  >
                     {sidePhoto ? (
                       <div className="space-y-3">
                         <ImageIcon className="h-12 w-12 text-green-600 mx-auto" />
@@ -332,7 +357,9 @@ export const PhotoUploadForm = () => {
                       <div className="space-y-3">
                         <Upload className="h-12 w-12 text-gray-400 mx-auto" />
                         <div>
-                          <p className="text-lg font-medium text-gray-700">Click to upload side photo</p>
+                          <p className="text-lg font-medium text-gray-700">
+                            Click to upload side photo
+                          </p>
                           <p className="text-sm text-gray-500">PNG, JPG up to 10MB</p>
                         </div>
                       </div>
@@ -350,8 +377,8 @@ export const PhotoUploadForm = () => {
               disabled={!isFormValid || isUploading}
               className={`inline-flex items-center px-8 py-4 text-lg font-semibold rounded-xl transition-all duration-200 ${
                 isFormValid && !isUploading
-                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >
               {isUploading ? (
@@ -366,7 +393,7 @@ export const PhotoUploadForm = () => {
                 </>
               )}
             </button>
-            
+
             {!isFormValid && (
               <p className="mt-3 text-sm text-gray-500">
                 Please complete height and weight fields and upload both photos to continue

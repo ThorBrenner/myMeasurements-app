@@ -11,9 +11,7 @@ def test_register_login_and_me(client):
     assert created.status_code == 200
     assert "hashed_password" not in created.json()
 
-    login = client.post(
-        "/auth/login", json={"email": "bia@example.com", "password": "s3cret-pass"}
-    )
+    login = client.post("/auth/login", json={"email": "bia@example.com", "password": "s3cret-pass"})
     assert login.status_code == 200
     token = login.json()["access_token"]
 

@@ -3,7 +3,18 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
-import { User, ArrowRight, Calendar, Mail, Phone, MapPin, Activity, BarChart3, Settings, LogOut } from "lucide-react";
+import {
+  User,
+  ArrowRight,
+  Calendar,
+  Mail,
+  Phone,
+  MapPin,
+  Activity,
+  BarChart3,
+  Settings,
+  LogOut,
+} from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 
 const Profile = () => {
@@ -22,7 +33,7 @@ const Profile = () => {
       month: "long",
       day: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   };
 
@@ -36,8 +47,8 @@ const Profile = () => {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          }
+            "Content-Type": "application/json",
+          },
         });
 
         if (!response.ok) throw new Error("Failed to fetch measurements");
@@ -66,13 +77,23 @@ const Profile = () => {
               <h1 className="text-2xl font-bold text-gray-900">BodySim AI</h1>
             </div>
             <div className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Home</Link>
-              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">Upload</Link>
-              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">History</Link>
-              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">Privacy</Link>
+              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Home
+              </Link>
+              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Upload
+              </Link>
+              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                History
+              </Link>
+              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Privacy
+              </Link>
             </div>
             <Button variant="outline" onClick={handleLogout}>
-              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Logout</Link>
+              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Logout
+              </Link>
               <LogOut className="mr-2 h-4 w-4" />
             </Button>
           </div>
@@ -94,7 +115,10 @@ const Profile = () => {
           <p className="text-xl text-gray-600 mb-6">BodySim AI User</p>
 
           <Link to="/dashboard">
-            <Button size="lg" className="bg-indigo-600 hover:bg-indigo-700 text-lg px-8 py-3 shadow-lg hover:shadow-xl transition-all">
+            <Button
+              size="lg"
+              className="bg-indigo-600 hover:bg-indigo-700 text-lg px-8 py-3 shadow-lg hover:shadow-xl transition-all"
+            >
               View Dashboard <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>
@@ -185,7 +209,9 @@ const Profile = () => {
                 </div>
                 <div className="text-center p-4 bg-blue-50 rounded-lg">
                   <div className="text-sm text-blue-700">Last Analysis</div>
-                  <div className="text-lg font-semibold text-blue-600 mb-1">{lastAnalysis || "N/A"}</div>
+                  <div className="text-lg font-semibold text-blue-600 mb-1">
+                    {lastAnalysis || "N/A"}
+                  </div>
                 </div>
               </CardContent>
             </Card>

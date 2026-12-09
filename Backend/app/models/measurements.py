@@ -1,7 +1,10 @@
-from sqlalchemy import Column, String, Float, DateTime, ForeignKey
-from sqlalchemy.orm import relationship
 from datetime import datetime
+
+from sqlalchemy import Column, DateTime, Float, ForeignKey, String
+from sqlalchemy.orm import relationship
+
 from .database import Base
+
 
 class BodyMeasurement(Base):
     __tablename__ = "body_measurements"
@@ -26,5 +29,3 @@ class BodyMeasurement(Base):
     wrist_cm = Column(Float)
 
     user = relationship("User")
-
-

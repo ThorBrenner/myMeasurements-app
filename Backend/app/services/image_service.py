@@ -1,24 +1,27 @@
-import cv2
-import numpy as np
-from PIL import Image
 import io
 import logging
-from rembg import remove
-from typing import Union
+
+import cv2
+import numpy as np
 import torch
+from PIL import Image
+from rembg import remove
 from torchvision import transforms
 
 logger = logging.getLogger(__name__)
+
 
 class ImageService:
     """Service for image processing and segmentation"""
 
     def __init__(self):
-        self.transform = transforms.Compose([
-            transforms.Resize((224, 224)),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-        ])
+        self.transform = transforms.Compose(
+            [
+                transforms.Resize((224, 224)),
+                transforms.ToTensor(),
+                transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+            ]
+        )
 
     async def process_image(self, image_data: bytes) -> torch.Tensor:
         """
@@ -27,7 +30,8 @@ class ImageService:
         Args:
             image_data: Raw image bytes
 
-        Returns:
+        Returns
+        -------
             Processed image tensor ready for model inference
         """
         try:
@@ -35,8 +39,8 @@ class ImageService:
             image = Image.open(io.BytesIO(image_data))
 
             # Convert to RGB if necessary
-            if image.mode != 'RGB':
-                image = image.convert('RGB')
+            if image.mode != "RGB":
+                image = image.convert("RGB")
 
             # Remove background using rembg
             segmented_image = self._remove_background(image)
@@ -59,7 +63,7 @@ class ImageService:
         try:
             # Convert PIL to bytes
             img_byte_arr = io.BytesIO()
-            image.save(img_byte_arr, format='PNG')
+            image.save(img_byte_arr, format="PNG")
             img_byte_arr = img_byte_arr.getvalue()
 
             # Remove background
@@ -98,7 +102,7 @@ class ImageService:
 
         except Exception as e:
             logger.error(f"Error creating body mask: {e}")
-            return image.convert('RGB')
+            return image.convert("RGB")
 
     def _enhance_mask(self, mask: np.ndarray) -> np.ndarray:
         """Apply morphological operations to enhance mask"""

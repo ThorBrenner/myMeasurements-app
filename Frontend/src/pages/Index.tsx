@@ -18,10 +18,18 @@ const Index = () => {
               <h1 className="text-2xl font-bold text-gray-900">BodySim AI</h1>
             </div>
             <div className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Home</Link>
-              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">Upload</Link>
-              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">History</Link>
-              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">Privacy</Link>
+              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Home
+              </Link>
+              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Upload
+              </Link>
+              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                History
+              </Link>
+              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Privacy
+              </Link>
             </div>
             {isAuthenticated ? (
               <Link to="/profile">
@@ -47,15 +55,15 @@ const Index = () => {
             <span className="block text-indigo-600">from a Photo</span>
           </h2>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Using advanced computer vision and AI, get accurate body measurements from simple photos. 
-            Perfect for online shopping, fitness tracking, and health monitoring.
+            Using advanced computer vision and AI, get accurate body measurements from simple
+            photos. Perfect for online shopping, fitness tracking, and health monitoring.
           </p>
           <div className="inline-flex items-center bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full text-sm font-medium mb-8">
             🚧 Coming Soon - Currently in Development
           </div>
           {isAuthenticated ? (
             <div className="space-y-4">
-              <p className="text-lg text-gray-700 mb-4">Welcome back, {user?.name || 'User'}!</p>
+              <p className="text-lg text-gray-700 mb-4">Welcome back, {user?.name || "User"}!</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link to="/dashboard">
                   <Button size="lg" className="bg-indigo-600 hover:bg-indigo-700 text-lg px-8 py-3">
@@ -63,7 +71,11 @@ const Index = () => {
                   </Button>
                 </Link>
                 <Link to="/upload">
-                  <Button size="lg" variant="outline" className="text-lg px-8 py-3 border-indigo-600 text-indigo-600 hover:bg-indigo-50">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="text-lg px-8 py-3 border-indigo-600 text-indigo-600 hover:bg-indigo-50"
+                  >
                     New Analysis <Camera className="ml-2 h-5 w-5" />
                   </Button>
                 </Link>
@@ -127,7 +139,9 @@ const Index = () => {
                 <span className="text-2xl font-bold text-indigo-600">2</span>
               </div>
               <h4 className="font-semibold text-gray-900 mb-2">AI Analysis</h4>
-              <p className="text-gray-600 text-sm">Our AI analyzes your body structure and proportions</p>
+              <p className="text-gray-600 text-sm">
+                Our AI analyzes your body structure and proportions
+              </p>
             </div>
             <div className="text-center">
               <div className="bg-indigo-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
@@ -163,30 +177,56 @@ const Index = () => {
             <div>
               <h4 className="font-semibold mb-4">Product</h4>
               <ul className="space-y-2 text-gray-400">
-                <li><Link to="/upload" className="hover:text-white transition-colors">Upload Photos</Link></li>
-                <li><Link to="/dashboard" className="hover:text-white transition-colors">Dashboard</Link></li>
-                <li><span className="cursor-not-allowed">3D Viewer (Soon)</span></li>
+                <li>
+                  <Link to="/upload" className="hover:text-white transition-colors">
+                    Upload Photos
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/dashboard" className="hover:text-white transition-colors">
+                    Dashboard
+                  </Link>
+                </li>
+                <li>
+                  <span className="cursor-not-allowed">3D Viewer (Soon)</span>
+                </li>
               </ul>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-gray-400">
-                <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                <li><span className="cursor-not-allowed">Terms of Service</span></li>
-                <li><span className="cursor-not-allowed">Contact Us</span></li>
+                <li>
+                  <Link to="/privacy" className="hover:text-white transition-colors">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <span className="cursor-not-allowed">Terms of Service</span>
+                </li>
+                <li>
+                  <span className="cursor-not-allowed">Contact Us</span>
+                </li>
               </ul>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Research</h4>
               <ul className="space-y-2 text-gray-400">
-                <li><span className="cursor-not-allowed">Adversarial BodySim</span></li>
-                <li><span className="cursor-not-allowed">Technical Papers</span></li>
-                <li><span className="cursor-not-allowed">API Documentation</span></li>
+                <li>
+                  <span className="cursor-not-allowed">Adversarial BodySim</span>
+                </li>
+                <li>
+                  <span className="cursor-not-allowed">Technical Papers</span>
+                </li>
+                <li>
+                  <span className="cursor-not-allowed">API Documentation</span>
+                </li>
               </ul>
             </div>
           </div>
           <div className="border-t border-gray-800 pt-8 mt-8 text-center text-gray-400">
-            <p>&copy; 2024 BodySim AI. All rights reserved. Inspired by Adversarial BodySim research.</p>
+            <p>
+              &copy; 2024 BodySim AI. All rights reserved. Inspired by Adversarial BodySim research.
+            </p>
           </div>
         </div>
       </footer>

@@ -1,18 +1,20 @@
-from pydantic_settings import BaseSettings
-from typing import Optional, Tuple
 import os
+from typing import Tuple
+
+from pydantic_settings import BaseSettings
+
 
 class Settings(BaseSettings):
     """Application settings"""
-    
+
     # API Settings
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "Body Sim Learner AI"
-    
+
     # Model Settings
     MODEL_PATH: str = "models/bmnet.pth"
     DEVICE: str = "cuda" if os.system("nvidia-smi") == 0 else "cpu"
-    
+
     # Image Processing Settings
     IMAGE_SIZE: Tuple[int, int] = (224, 224)
     MAX_IMAGE_SIZE: int = 10 * 1024 * 1024  # 10MB
@@ -32,7 +34,7 @@ class Settings(BaseSettings):
     # Directories
     UPLOAD_DIR: str = "uploads"
     TEMP_DIR: str = "temp"
-    
+
     class Config:
         env_file = ".env"
 
@@ -40,6 +42,7 @@ class Settings(BaseSettings):
     def cors_origins_list(self) -> list[str]:
         """Return ``CORS_ORIGINS`` as a list of non-empty origins."""
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
 
 settings = Settings()
 

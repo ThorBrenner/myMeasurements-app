@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -43,7 +42,7 @@ export const BodyViewer3D = () => {
             <TabsTrigger value="front">Front View</TabsTrigger>
             <TabsTrigger value="side">Side View</TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="3d" className="mt-6">
             <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
               {/* Placeholder for 3D viewer */}
@@ -54,8 +53,8 @@ export const BodyViewer3D = () => {
                 <div>
                   <h3 className="text-lg font-semibold text-gray-700 mb-2">3D Model Coming Soon</h3>
                   <p className="text-gray-500 text-sm max-w-sm">
-                    Interactive 3D body visualization will be available in the next update. 
-                    This will allow you to view and manipulate your body model in real-time.
+                    Interactive 3D body visualization will be available in the next update. This
+                    will allow you to view and manipulate your body model in real-time.
                   </p>
                 </div>
                 <div className="flex justify-center space-x-4 pt-4">
@@ -75,7 +74,7 @@ export const BodyViewer3D = () => {
               </div>
             </div>
           </TabsContent>
-          
+
           <TabsContent value="front" className="mt-6">
             <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
               <div className="text-center space-y-4">
@@ -86,11 +85,13 @@ export const BodyViewer3D = () => {
                   <div className="absolute bottom-8 left-2 w-2 h-6 bg-indigo-400 rounded"></div>
                   <div className="absolute bottom-8 right-2 w-2 h-6 bg-indigo-400 rounded"></div>
                 </div>
-                <p className="text-sm text-gray-600">Front view silhouette with measurement points</p>
+                <p className="text-sm text-gray-600">
+                  Front view silhouette with measurement points
+                </p>
               </div>
             </div>
           </TabsContent>
-          
+
           <TabsContent value="side" className="mt-6">
             <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
               <div className="text-center space-y-4">
@@ -99,7 +100,9 @@ export const BodyViewer3D = () => {
                   <div className="absolute top-8 right-1 w-2 h-8 bg-indigo-400 rounded"></div>
                   <div className="absolute bottom-8 right-2 w-2 h-6 bg-indigo-400 rounded"></div>
                 </div>
-                <p className="text-sm text-gray-600">Side view silhouette with measurement points</p>
+                <p className="text-sm text-gray-600">
+                  Side view silhouette with measurement points
+                </p>
               </div>
             </div>
           </TabsContent>

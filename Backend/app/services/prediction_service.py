@@ -1,12 +1,14 @@
-import torch
-import numpy as np
 import logging
-from typing import Dict
 import os
-from ..models.bmnet import BMnet
+from typing import Dict
+
+import torch
+
 from ..core.config import settings
+from ..models.bmnet import BMnet
 
 logger = logging.getLogger(__name__)
+
 
 class PredictionService:
     """Service for body measurement predictions"""
@@ -15,9 +17,20 @@ class PredictionService:
         self.model = None
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.measurement_columns = [
-            'ankle', 'arm-length', 'bicep', 'calf', 'chest', 'forearm',
-            'height', 'hip', 'leg-length', 'shoulder-breadth',
-            'shoulder-to-crotch', 'thigh', 'waist', 'wrist'
+            "ankle",
+            "arm-length",
+            "bicep",
+            "calf",
+            "chest",
+            "forearm",
+            "height",
+            "hip",
+            "leg-length",
+            "shoulder-breadth",
+            "shoulder-to-crotch",
+            "thigh",
+            "waist",
+            "wrist",
         ]
         logger.info(f"Using device: {self.device}")
 
@@ -56,11 +69,7 @@ class PredictionService:
         return self.model is not None
 
     async def predict(
-        self,
-        front_tensor: torch.Tensor,
-        side_tensor: torch.Tensor,
-        height: float,
-        weight: float
+        self, front_tensor: torch.Tensor, side_tensor: torch.Tensor, height: float, weight: float
     ) -> Dict[str, float]:
         try:
             if self.model is None:
@@ -75,8 +84,7 @@ class PredictionService:
                 predictions = predictions.cpu().numpy().flatten()
 
             measurements = {
-                column: float(predictions[i])
-                for i, column in enumerate(self.measurement_columns)
+                column: float(predictions[i]) for i, column in enumerate(self.measurement_columns)
             }
 
             measurements = self._post_process_predictions(measurements, height, weight)
@@ -87,24 +95,24 @@ class PredictionService:
             raise
 
     def _post_process_predictions(
-        self,
-        measurements: Dict[str, float],
-        height: float,
-        weight: float
+        self, measurements: Dict[str, float], height: float, weight: float
     ) -> Dict[str, float]:
         """Post-process predictions to ensure reasonable values"""
         try:
             for key in measurements:
                 measurements[key] = max(0.1, measurements[key])
 
-            if 'height' in measurements:
-                height_diff = abs(measurements['height'] - height)
+            if "height" in measurements:
+                height_diff = abs(measurements["height"] - height)
                 if height_diff > 20:
-                    measurements['height'] = height
+                    measurements["height"] = height
 
-            if 'chest' in measurements and 'waist' in measurements:
-                if measurements['waist'] > measurements['chest']:
-                    measurements['chest'], measurements['waist'] = measurements['waist'], measurements['chest']
+            if "chest" in measurements and "waist" in measurements:
+                if measurements["waist"] > measurements["chest"]:
+                    measurements["chest"], measurements["waist"] = (
+                        measurements["waist"],
+                        measurements["chest"],
+                    )
 
             for key in measurements:
                 measurements[key] = round(measurements[key], 1)

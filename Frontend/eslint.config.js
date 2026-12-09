@@ -21,10 +21,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
       // Validates TSDoc comment syntax (see docs/13-versionamento-documentacao.md, section 5).
       "tsdoc/syntax": "warn",
@@ -34,5 +31,5 @@ export default tseslint.config(
     // shadcn/ui components are generated; they declare empty prop interfaces.
     files: ["src/components/ui/**/*.{ts,tsx}"],
     rules: { "@typescript-eslint/no-empty-object-type": "off" },
-  }
+  },
 );

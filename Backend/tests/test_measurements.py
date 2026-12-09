@@ -42,9 +42,7 @@ def test_crud_roundtrip(client, auth_headers):
 
 
 def test_users_cannot_access_each_others_measurements(client, auth_headers):
-    created = client.post(
-        "/measurements/", json={"height_cm": 170.0}, headers=auth_headers
-    ).json()
+    created = client.post("/measurements/", json={"height_cm": 170.0}, headers=auth_headers).json()
     other = _other_user_headers(client)
 
     assert client.get("/measurements/", headers=other).json() == []

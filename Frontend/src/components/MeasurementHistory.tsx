@@ -21,7 +21,7 @@ const orderedMeasurements = [
   "shoulder-to-crotch",
   "thigh",
   "waist",
-  "wrist"
+  "wrist",
 ];
 
 const labelMap: Record<string, string> = {
@@ -39,7 +39,7 @@ const labelMap: Record<string, string> = {
   "shoulder-breadth": "Shoulder Width",
   "shoulder-to-crotch": "Shoulder to Crotch",
   wrist: "Wrist",
-  weight: "Weight"
+  weight: "Weight",
 };
 
 const keyToFieldMap: Record<string, keyof BodyMeasurement> = {
@@ -57,7 +57,7 @@ const keyToFieldMap: Record<string, keyof BodyMeasurement> = {
   "shoulder-breadth": "shoulder_breadth_cm",
   "shoulder-to-crotch": "shoulder_to_crotch_cm",
   wrist: "wrist_cm",
-  weight: "weight_kg"
+  weight: "weight_kg",
 };
 
 interface BodyMeasurement {
@@ -101,8 +101,8 @@ export const MeasurementHistory = () => {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
 
       if (!response.ok) throw new Error("Failed to fetch measurements");
@@ -123,7 +123,7 @@ export const MeasurementHistory = () => {
       month: "long",
       day: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   };
 
@@ -149,7 +149,7 @@ export const MeasurementHistory = () => {
 
   const getMeasurementValue = (measurement: BodyMeasurement, key: string): number | null => {
     const field = keyToFieldMap[key];
-    return field ? measurement[field] as number | null : null;
+    return field ? (measurement[field] as number | null) : null;
   };
 
   const getMeasurementColor = (index: number): string => {
@@ -167,7 +167,7 @@ export const MeasurementHistory = () => {
       "bg-emerald-50 text-emerald-900",
       "bg-violet-50 text-violet-900",
       "bg-rose-50 text-rose-900",
-      "bg-amber-50 text-amber-900"
+      "bg-amber-50 text-amber-900",
     ];
     return colors[index % colors.length];
   };
@@ -201,12 +201,12 @@ export const MeasurementHistory = () => {
             <Calendar className="mr-2 h-5 w-5" />
             Measurement History
           </CardTitle>
-          <CardDescription>
-            Your body measurement history will appear here
-          </CardDescription>
+          <CardDescription>Your body measurement history will appear here</CardDescription>
         </CardHeader>
         <CardContent className="p-6 text-center">
-          <p className="text-gray-600 mb-4">No measurements found. Upload your first photos to get started!</p>
+          <p className="text-gray-600 mb-4">
+            No measurements found. Upload your first photos to get started!
+          </p>
           <Button asChild>
             <a href="/upload">Upload Photos</a>
           </Button>
@@ -224,7 +224,8 @@ export const MeasurementHistory = () => {
             Measurement History ({measurements.length} records)
           </CardTitle>
           <CardDescription>
-            Track your body measurements over time - showing {orderedMeasurements.length} specific measurements
+            Track your body measurements over time - showing {orderedMeasurements.length} specific
+            measurements
           </CardDescription>
         </CardHeader>
       </Card>
@@ -257,11 +258,16 @@ export const MeasurementHistory = () => {
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {orderedMeasurements.map((measurementKey, i) => {
                   const value = getMeasurementValue(measurement, measurementKey);
-                  const previousValue = previousMeasurement ? getMeasurementValue(previousMeasurement, measurementKey) : null;
+                  const previousValue = previousMeasurement
+                    ? getMeasurementValue(previousMeasurement, measurementKey)
+                    : null;
                   if (!value) return null;
 
                   return (
-                    <div key={measurementKey} className={`text-center p-3 rounded-lg ${getMeasurementColor(i)}`}>
+                    <div
+                      key={measurementKey}
+                      className={`text-center p-3 rounded-lg ${getMeasurementColor(i)}`}
+                    >
                       {measurementKey === "height" && <Ruler className="h-5 w-5 mx-auto mb-1" />}
                       {measurementKey === "weight" && <Scale className="h-5 w-5 mx-auto mb-1" />}
                       <p className="text-sm text-gray-600">{labelMap[measurementKey]}</p>
