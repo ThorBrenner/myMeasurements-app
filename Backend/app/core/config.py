@@ -12,7 +12,10 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Body Sim Learner AI"
 
     # Model Settings
+    # BMnet checkpoint: only its frozen backbones are used (image features).
     MODEL_PATH: str = "models/bmnet.pth"
+    # Linear + ridge-residual model written by ml/export_ridge.py (not in git).
+    RIDGE_MODEL_PATH: str = "models/ridge_v1.npz"
     DEVICE: str = "cuda" if os.system("nvidia-smi") == 0 else "cpu"
 
     # Image Processing Settings

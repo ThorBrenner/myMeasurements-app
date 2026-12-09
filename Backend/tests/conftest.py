@@ -5,11 +5,13 @@ Environment variables are set before the application is imported because
 database and never touch PostgreSQL, the model weights or the network.
 """
 
+import json
 import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 
+import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
@@ -63,3 +65,24 @@ def auth_headers(client):
         "/auth/login", json={"email": "ana@example.com", "password": "s3cret-pass"}
     )
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture()
+def ridge_artifact(tmp_path):
+    """Write a small synthetic ridge artifact and return ``(path, arrays)``."""
+    rng = np.random.default_rng(0)
+    arrays = {
+        "img_mean": rng.normal(size=2560),
+        "img_std": rng.uniform(0.5, 2.0, size=2560),
+        "g_lin": rng.normal(size=(4, 14)),
+        "g_w": rng.normal(scale=0.01, size=(2560, 14)),
+        "g_r_mu": rng.normal(size=14),
+        "g_r_sd": rng.uniform(0.5, 2.0, size=14),
+        "hw_lin": rng.normal(size=(3, 14)),
+        "hw_w": rng.normal(scale=0.01, size=(2560, 14)),
+        "hw_r_mu": rng.normal(size=14),
+        "hw_r_sd": rng.uniform(0.5, 2.0, size=14),
+    }
+    path = tmp_path / "ridge_test.npz"
+    np.savez(path, meta=np.array(json.dumps({"name": "ridge-test"})), **arrays)
+    return path, arrays

@@ -132,5 +132,6 @@ Backend/temp/
 ml/data/
 ml/runs/
 *.onnx
+Backend/models/*.npz
 *.ckpt
 *.safetensors

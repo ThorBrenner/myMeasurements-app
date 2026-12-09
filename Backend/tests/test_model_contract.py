@@ -1,5 +1,6 @@
 import os
 
+import numpy as np
 import pytest
 import torch
 
@@ -23,3 +24,17 @@ def test_checkpoint_matches_architecture():
     model = BMnet(pretrained=False)
     state_dict = torch.load(CHECKPOINT, map_location="cpu")
     model.load_state_dict(state_dict)
+
+
+RIDGE = os.path.join(os.path.dirname(__file__), "..", "models", "ridge_v1.npz")
+
+
+@pytest.mark.skipif(not os.path.exists(RIDGE), reason="ridge artifact not generated")
+def test_ridge_artifact_contract():
+    """The exported artifact has the shapes the API expects (run ml/export_ridge.py)."""
+    from app.services.ridge_model import MEASURES, RidgeResidualModel
+
+    model = RidgeResidualModel.from_npz(RIDGE)
+    assert model.meta["measures"] == MEASURES
+    out = model.predict(np.zeros(2560), 170.0, 70.0, "male")
+    assert len(out) == 14 and all(np.isfinite(v) for v in out.values())

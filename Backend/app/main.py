@@ -60,6 +60,7 @@ async def health_check():
     return {
         "status": "healthy",
         "model_loaded": prediction_service.is_model_loaded(),
+        "model": prediction_service.model_name,
         "version": "1.0.0",
     }
 

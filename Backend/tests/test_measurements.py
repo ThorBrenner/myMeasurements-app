@@ -62,7 +62,10 @@ def test_upload_photos_saves_predicted_measurements(client, auth_headers, monkey
     async def fake_process_image(_data: bytes) -> torch.Tensor:
         return torch.zeros(3, 224, 224)
 
-    async def fake_predict(_front, _side, _height, _weight):
+    calls = {}
+
+    async def fake_predict(_front, _side, _height, _weight, gender=None):
+        calls["gender"] = gender
         return {
             "chest": 98.1,
             "waist": 82.0,
@@ -85,7 +88,7 @@ def test_upload_photos_saves_predicted_measurements(client, auth_headers, monkey
 
     response = client.post(
         "/measurements/upload-photos",
-        data={"height": "175", "weight": "70"},
+        data={"height": "175", "weight": "70", "gender": "female"},
         files={
             "front_photo": ("front.png", _png_bytes(), "image/png"),
             "side_photo": ("side.png", _png_bytes(), "image/png"),
@@ -98,3 +101,36 @@ def test_upload_photos_saves_predicted_measurements(client, auth_headers, monkey
     assert saved["chest_cm"] == 98.1
     assert saved["wrist_cm"] == 16.5
     assert saved["height_cm"] == 175.0
+    assert calls["gender"] == "female"
+    assert response.json()["model"]["used_gender"] is True
+
+
+def _upload(client, headers, **data):
+    return client.post(
+        "/measurements/upload-photos",
+        data=data,
+        files={
+            "front_photo": ("front.png", _png_bytes(), "image/png"),
+            "side_photo": ("side.png", _png_bytes(), "image/png"),
+        },
+        headers=headers,
+    )
+
+
+def test_upload_rejects_out_of_range_height_and_weight(client, auth_headers):
+    r = _upload(client, auth_headers, height="20", weight="70")
+    assert r.status_code == 422 and "Height" in r.json()["detail"]
+    r = _upload(client, auth_headers, height="175", weight="5")
+    assert r.status_code == 422 and "Weight" in r.json()["detail"]
+
+
+def test_upload_without_a_person_returns_422(client, auth_headers, monkeypatch):
+    from app.services.image_service import NoPersonFoundError
+
+    async def no_person(_data):
+        raise NoPersonFoundError("No person was found in the photo")
+
+    monkeypatch.setattr(measurements_router.image_service, "process_image", no_person)
+    r = _upload(client, auth_headers, height="175", weight="70", gender="male")
+    assert r.status_code == 422
+    assert "No person" in r.json()["detail"]
