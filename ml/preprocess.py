@@ -1,4 +1,7 @@
-"""Silhouette preprocessing shared by training and (later) the API.
+"""Silhouette preprocessing shared by training and the API.
+
+This file is copied verbatim to ``Backend/app/services/silhouette.py``; a
+backend test fails if the two copies differ. Edit it here and copy it over.
 
 A binary body mask is cropped to the bounding box of the silhouette, padded
 to a square with a small margin so the proportions are kept, and resized.
@@ -9,10 +12,13 @@ body and wastes most pixels on background.
 from __future__ import annotations
 
 import numpy as np
+import torch
 from PIL import Image
 
 SIZE = 224
 MARGIN = 0.05
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
 def crop_to_square(mask: np.ndarray, size: int = SIZE, margin: float = MARGIN) -> np.ndarray:
@@ -44,3 +50,23 @@ def crop_to_square(mask: np.ndarray, size: int = SIZE, margin: float = MARGIN) -
     canvas[top : top + h, left : left + w] = box
     out = Image.fromarray(canvas).resize((size, size), Image.BILINEAR)
     return np.asarray(out, dtype=np.uint8)
+
+
+def to_tensor(crop: np.ndarray) -> torch.Tensor:
+    """Turn a cropped silhouette into the normalized 3-channel network input.
+
+    Parameters
+    ----------
+    crop : np.ndarray
+        ``uint8`` array ``(size, size)`` from :func:`crop_to_square`.
+
+    Returns
+    -------
+    torch.Tensor
+        ``float32`` tensor ``(3, size, size)`` normalized with ImageNet
+        statistics.
+    """
+    x = torch.from_numpy(crop.astype(np.float32) / 255.0).unsqueeze(0).expand(3, -1, -1)
+    mean = torch.tensor(IMAGENET_MEAN).view(3, 1, 1)
+    std = torch.tensor(IMAGENET_STD).view(3, 1, 1)
+    return ((x - mean) / std).contiguous()
