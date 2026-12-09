@@ -6,6 +6,7 @@ O sistema processa **fotos do corpo inteiro** e medidas corporais. Para a LGPD, 
 
 Estado atual:
 - `upload-photos` não grava as fotos em disco nem no banco (a leitura é só em memória). Manter assim, ou documentar e proteger qualquer mudança.
+- A coleta de fotos reais para validação (doc 15) tem consentimento, pseudônimos e armazenamento local próprios, fora do git (`ml/data/` é ignorado).
 - A página `/privacy` existe; seu texto precisa ser revisado contra o comportamento real antes de publicar.
 - Não há rota para excluir a conta ou todos os dados do usuário.
 

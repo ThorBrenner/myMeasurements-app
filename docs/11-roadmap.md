@@ -27,7 +27,9 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 ## Fase 2: melhorar a precisão
 
 - [x] Pré-processamento único (recorte, proporção, limiar, EXIF) compartilhado entre treino e API (`silhouette.py` = `ml/preprocess.py`).
-- [x] Modelo `ridge-v1` na API, com gênero opcional (ver 07-ml-model.md). **Falta** validar com fotos reais e fita métrica.
+- [x] Modelo `ridge-v1` na API, com gênero opcional (ver 07-ml-model.md).
+- [x] Protocolo e script de avaliação com fotos reais ([15-protocolo-validacao-fotos-reais.md](15-protocolo-validacao-fotos-reais.md), `ml/eval_real.py`).
+- [ ] **Executar** a coleta (piloto de 5 pessoas, depois 30 ou mais) e registrar os resultados em 07-ml-model.md.
 - Normalização de entradas e alvos, gênero como entrada, backbone descongelado, augmentation.
 - Treino no Kaggle (GPU T4); comparar arquiteturas.
 - Validação com fotos reais e fita métrica (com consentimento).

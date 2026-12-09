@@ -18,6 +18,7 @@
 | [12-progress.md](12-progress.md) | Decisões (ADRs leves) e registro de estado |
 | [13-versionamento-documentacao.md](13-versionamento-documentacao.md) | Padrões de Git, commits, docstrings e documentação |
 | [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md) | Pesquisa sobre modelos, datasets e licenças; plano de experimentos |
+| [15-protocolo-validacao-fotos-reais.md](15-protocolo-validacao-fotos-reais.md) | Protocolo de coleta com fotos reais e fita métrica, e como rodar a avaliação |
 
 ## Convenções
 

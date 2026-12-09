@@ -25,6 +25,8 @@ Verificação: as previsões da API coincidem com as do script de exportação (
 
 Para regerar o artefato: `python ml/export_ridge.py` a partir de `ml/` (usa `ml/data/` e `Backend/models/bmnet.pth`).
 
+Para medir com fotos reais e fita métrica: [15-protocolo-validacao-fotos-reais.md](15-protocolo-validacao-fotos-reais.md) e `ml/eval_real.py`.
+
 ---
 
 # BMnet original (referência histórico-técnica)
