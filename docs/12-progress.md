@@ -1,0 +1,85 @@
+# Progresso, decisões e estado
+
+Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho que não foi feito.
+
+## Estado atual
+
+- **2026-12-09 (Fase 0, branch `feature/phase-0-foundation`, nada commitado):**
+  - Git: `Backend/.env` e todos os `.pyc` saíram do índice (arquivos locais preservados); `.gitignore` cobre `.env`, caches Python, uploads e artefatos de ML.
+  - Backend: `SECRET_KEY` obrigatória e `CORS_ORIGINS` por ambiente; endpoints `/predict`, `/predict-multi` e `/segment` removidos; `get_db` e `get_current_user` com definição única; `BMnet(pretrained=False)` ao carregar checkpoint; camada de banco desacoplada do PyTorch; Alembic com a migration `0001`; `create_all` removido do startup.
+  - Frontend: `API_URL` central (`src/lib/api.ts`), logs de token removidos, `any` trocado por tipos, `require` do Tailwind trocado por `import`, proxy temporário removido.
+  - Infra: `docker-compose.yml` sem segredos fixos e com contextos corretos; `Backend/.dockerignore` e `Frontend/.dockerignore`; Python 3.10 na imagem; `npm ci`.
+  - Qualidade: Black, Ruff (NumPy), Prettier, ESLint + TSDoc, `.pre-commit-config.yaml`, 17 testes, `.github/workflows/ci.yml`.
+  - Pesquisa de modelos e datasets: [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md).
+  - Local: `Backend/.env` ganhou `SECRET_KEY` gerada e `CORS_ORIGINS`. **Tokens emitidos antes disso deixam de valer** (faça login de novo).
+- **2026-12-09**: documentação inicial criada em `docs/` a partir da leitura do código (commit `e698508`). Nenhuma alteração de código nesta data. Pendências priorizadas em [10-divida-tecnica.md](10-divida-tecnica.md); fases em [11-roadmap.md](11-roadmap.md).
+
+## Decisões (ADRs leves)
+
+Formato: contexto, decisão, consequências.
+
+### ADR-001: Banco PostgreSQL (retroativa, commit `a5e5f34`)
+
+- **Contexto**: SQLite não serve para múltiplos processos nem para publicação.
+- **Decisão**: usar PostgreSQL 15 via SQLAlchemy.
+- **Consequências**: `DATABASE_URL` obrigatória; ainda sem migrations.
+
+### ADR-002: Remoção do app Mobile (retroativa, commit `e698508`)
+
+- **Decisão**: focar no site; a pasta `Mobile` saiu do repositório.
+
+### ADR-005: Segredos só por ambiente (2026-12-09)
+
+- **Contexto**: `.env` versionado, chave JWT literal e senha de banco no compose.
+- **Decisão**: `SECRET_KEY` e `DATABASE_URL` obrigatórias, sem valor padrão; CORS por lista; compose lê um `.env` da raiz e recusa iniciar sem os segredos.
+- **Consequências**: o app não sobe sem configuração. O histórico do git ainda contém os valores antigos (rotacionar).
+
+### ADR-006: Alembic é o dono do schema (2026-12-09)
+
+- **Decisão**: o schema muda só por migrations; `create_all` saiu do startup. O container roda `alembic upgrade head` ao iniciar.
+- **Consequências**: bancos criados antes precisam de `alembic stamp head` uma vez.
+
+### ADR-007: Formatação do legado em commit separado (2026-12-09)
+
+- **Contexto**: aplicar Black, Ruff e Prettier ao código existente mudaria dezenas de arquivos e esconderia as mudanças funcionais.
+- **Decisão**: não formatar o legado junto da Fase 0. Quando os commits forem autorizados: primeiro as mudanças funcionais, depois um commit `style: apply black, ruff and prettier`.
+- **Consequências**: até esse commit, `black --check`, `ruff check` e `prettier --check` falham no código legado e o CI de formatação fica vermelho. Validado numa cópia: formatar mantém os 17 testes passando.
+
+### ADR-008: Ambiente do backend em venv com PyTorch CPU (2026-12-09)
+
+- **Contexto**: o Python global tinha `torch` e `torchvision` incompatíveis.
+- **Decisão**: venv em `Backend/.venv` com torch 2.7.1 e torchvision 0.22.1 (CPU); o CI usa o mesmo par.
+- **Consequências**: `requirements.txt` continua sem versões fixas (item 20 da dívida técnica); fixar versões é trabalho futuro.
+
+### ADR-003: Inferência em CPU para publicação (proposta, 2026-12-09)
+
+- **Contexto**: o modelo é pequeno (31 MB) e o computador do autor não tem GPU forte.
+- **Decisão proposta**: treinar no Kaggle (GPU gratuita) e servir em CPU, preferencialmente via ONNX.
+- **Status**: não implementada.
+
+### ADR-004: Pesos de modelo fora do git (proposta, 2026-12-09)
+
+- **Decisão proposta**: manter pesos no Hugging Face Hub ou Git LFS; o git guarda apenas a referência e a versão.
+- **Status**: não implementada (`bmnet.pth` ainda está versionado).
+
+## Testes e verificações executados (2026-12-09)
+
+| Verificação | Resultado |
+|---|---|
+| `pytest` em `Backend` (venv com torch 2.7.1 + torchvision 0.22.1 CPU) | 17 passaram |
+| `alembic upgrade head`, `alembic check`, `downgrade base`, `upgrade head` em SQLite temporário | sem erros e sem diferenças modelo x migration |
+| Black e Ruff + `pytest` numa **cópia** do backend já formatada | Ruff limpo, Black limpo, 17 passaram |
+| `npm run lint` | 0 erros, 8 avisos (shadcn gerado) |
+| `tsc -p tsconfig.app.json --noEmit` | sem erros |
+| `npm run build` com `VITE_API_URL` customizada | build ok; a URL aparece no bundle |
+| `pre-commit install-hooks` e hooks `detect-private-key`, `check-yaml`, `check-json`, `check-merge-conflict` | ok |
+
+**Não executado:** migration em PostgreSQL; `docker compose up --build` (Docker indisponível); CI no GitHub (nenhum push); Black e Prettier no código legado (só validados na cópia); testes de frontend (não existem).
+
+## Bloqueios e decisões pendentes do autor
+
+- **Comercial ou não?** O site terá receita? Define se o BodyM (uso não comercial) e modelos de corpo como o SMPL (licença comercial paga) podem ser usados. Ver [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md).
+- **Credenciais antigas:** a senha de banco que estava em `Backend/.env` e no compose (`123456`) e a chave JWT literal ficaram no histórico do git. Trocar onde forem reais.
+- **Commits:** nada foi commitado. Plano sugerido, em commits separados: (1) remoção de `.env` e `.pyc` do índice e `.gitignore`; (2) backend: segredos, CORS, endpoints legados, dedupe; (3) Alembic; (4) frontend; (5) Docker e compose; (6) testes e CI; (7) docs; (8) `style:` com a formatação.
+
+- Código e dados de treino do BMnet não foram encontrados no repositório (ver [07-ml-model.md](07-ml-model.md)).

@@ -1,0 +1,37 @@
+# Visão geral
+
+## Propósito
+
+Aplicação web que estima **medidas corporais** a partir de duas fotos do usuário (frontal e lateral) mais altura e peso. As fotos são convertidas em silhuetas e um modelo de IA (BMnet) prevê 14 medidas. O usuário guarda o histórico e acompanha a evolução.
+
+## Estado atual (2026-12-09)
+
+- Projeto retomado após pausa. O fluxo ponta a ponta existe: cadastro/login, upload de fotos, predição, histórico, dashboard e perfil.
+- O pacote `Mobile` foi removido do repositório (commit `e698508`).
+- O modelo treinado está em `Backend/models/bmnet.pth`. **O código e os dados de treino não estão no repositório** (ver [07-ml-model.md](07-ml-model.md)).
+- Não há testes automatizados, CI nem migrations de banco.
+- Ainda não está publicado: URLs, segredos e CORS estão configurados para desenvolvimento (ver [10-divida-tecnica.md](10-divida-tecnica.md)).
+
+## Objetivos
+
+1. Melhorar a precisão das medidas (ajuste fino do modelo, pré-processamento consistente com o treino).
+2. Publicar como site seguro, respeitando a LGPD.
+3. Manter o projeto documentado e versionado conforme [13-versionamento-documentacao.md](13-versionamento-documentacao.md).
+
+Detalhes das fases em [11-roadmap.md](11-roadmap.md).
+
+## Fora de escopo (por ora)
+
+- Aplicativo mobile nativo.
+- Uso médico ou clínico. As medidas são **estimativas**.
+- Visualização 3D real do corpo. O componente `BodyViewer3D` não usa biblioteca 3D (não há dependência como `three`).
+
+## Glossário
+
+| Termo | Significado |
+|---|---|
+| BMnet | Rede neural do projeto: dois backbones MNASNet (frontal e lateral) mais um MLP |
+| Silhueta / máscara | Imagem binária do corpo (branco sobre preto) gerada após remover o fundo |
+| rembg | Biblioteca usada para remover o fundo das fotos |
+| 14 medidas | `ankle`, `arm-length`, `bicep`, `calf`, `chest`, `forearm`, `height`, `hip`, `leg-length`, `shoulder-breadth`, `shoulder-to-crotch`, `thigh`, `waist`, `wrist` |
+| BodyM | Dataset público de silhuetas e medidas corporais que tem exatamente essas 14 colunas. **Hipótese** sobre a origem do treino, não confirmada |
