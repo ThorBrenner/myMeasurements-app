@@ -8,20 +8,12 @@ import asyncio
 from app.services.image_service import ImageService
 from app.services.prediction_service import PredictionService
 from app.models import schemas, measurements as measurements_model
-from app.models.database import SessionLocal
-from app.core.auth import get_current_user
+from app.core.auth import get_current_user, get_db
 from app.models.user import User
 router = APIRouter(prefix="/measurements")
 
 image_service = ImageService()
 prediction_service = PredictionService()
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 @router.post("/", response_model=schemas.BodyMeasurementResponse)
 def create_measurement(

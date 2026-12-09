@@ -20,12 +20,26 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str
 
+    # Authentication. SECRET_KEY has no default on purpose: the app must not
+    # start with a guessable signing key.
+    SECRET_KEY: str
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+    # Comma-separated list of allowed browser origins (CORS).
+    CORS_ORIGINS: str = "http://localhost:8080,http://localhost"
+
     # Directories
     UPLOAD_DIR: str = "uploads"
     TEMP_DIR: str = "temp"
     
     class Config:
         env_file = ".env"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """Return ``CORS_ORIGINS`` as a list of non-empty origins."""
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
 settings = Settings()
 
