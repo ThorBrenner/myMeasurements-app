@@ -99,6 +99,31 @@ Leitura:
 
 Próximo experimento sugerido: modelar o **resíduo** sobre a regressão linear de altura, peso (e gênero), de modo que as imagens só corrijam o que altura e peso não explicam, com regularização forte nas features de imagem.
 
+## Experimento 2: resíduo sobre a regressão linear (2026-12-09)
+
+`ml/train_residual.py`. O alvo passa a ser `y - linear(altura, peso[, gênero])`; as features de imagem (backbone congelado) só precisam explicar o que altura e peso não explicam. Dois corretores: ridge (forma fechada) e uma cabeça MLP com a última camada zerada (começa exatamente na linha de base). Alpha do ridge e época do MLP escolhidos na validação por pessoa; testes A e B só relatam. MAE médio em cm por foto, 3 sementes:
+
+| Modelo | Test A | Test B |
+|---|---|---|
+| Regressão linear (altura, peso) | 1,62 | 1,74 |
+| + resíduo por imagem, ridge | **1,35** | **1,58** |
+| + resíduo por imagem, MLP | 1,36 | 1,58 |
+| Regressão linear (altura, peso, gênero) | 1,46 | 1,62 |
+| + resíduo por imagem, ridge | **1,31** | **1,52** |
+| + resíduo por imagem, MLP | 1,31 | 1,53 |
+| *`bmnet.pth` atual* | *2,42* | *2,57* |
+
+Por medida (ridge, sem gênero, Test A / Test B): cintura 3,25→2,52 / 3,57→3,19; quadril 2,53→1,99 / 2,75→2,46; peito 3,18→2,76 / 3,47→3,09; largura dos ombros 1,17→0,82 / 1,23→1,00. Melhora em todas as 14 medidas.
+
+Leitura:
+- **Pela primeira vez as imagens ajudam:** ganho de 0,27 cm (Test A) e 0,16 cm (Test B) sobre altura e peso. O ganho é real, mas **modesto**: a maior parte do desempenho vem de altura e peso.
+- Ridge e MLP empatam, e o MLP escolhe épocas baixas (12 a 22): com estas features congeladas, a informação extra é pouca e linear.
+- Gênero ajuda cerca de 0,05 a 0,15 cm. O modelo atual não recebe gênero; a API e o formulário precisariam pedir.
+- Os erros que mais pesam continuam sendo cintura, quadril e peito (2,5 a 3,2 cm), exatamente as medidas que mais interessam ao usuário.
+- A comparação com o `bmnet.pth` atual é ~1,0 cm a favor do residual no Test A, mas lembre que o BMnet nunca foi treinado com este protocolo.
+
+Próximos passos candidatos: backbone descongelado com recorte e proporção corretos (as features do ImageNet foram feitas para fotos, não silhuetas), augmentation, perda L1.
+
 ## Plano de treino (Kaggle)
 
 O modelo é pequeno e treina em uma GPU T4 gratuita. Plano:

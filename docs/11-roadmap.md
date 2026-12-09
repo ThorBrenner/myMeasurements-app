@@ -18,6 +18,7 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 ## Fase 1: medir o modelo
 
 - [x] Scripts de avaliação em `ml/` (`baseline_hw.py`, `eval_bmnet.py`) e dados do BodyM baixados em `ml/data/` (fora do git).
+- [x] Experimentos 1 e 2 (cabeça sobre features congeladas): melhor resultado 1,35 e 1,58 cm (ver 07-ml-model.md).
 - [ ] Recuperar ou refazer o pipeline de **treino** em `ml/` (próximo passo; o código de treino original não existe).
 - Decidir antes: o site será não comercial ou terá receita (afeta dataset e modelo de corpo; ver [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md)).
 - [x] Dataset, divisão e métrica definidos: BodyM, Test A e B oficiais, MAE em cm por medida.
