@@ -26,7 +26,7 @@ services:
       context: ./Backend
       dockerfile: Dockerfile
     ports:
-      - "8000:8000"
+      - "8001:8000"
     restart: unless-stopped
     volumes:
       - ./Backend/models:/app/models
@@ -61,7 +61,7 @@ services:
       dockerfile: Dockerfile
       args:
         # Baked into the static bundle at build time; the browser calls this URL.
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8001}
     ports:
       - "80:80"
     restart: unless-stopped

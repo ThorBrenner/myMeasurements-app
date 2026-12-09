@@ -35,7 +35,7 @@ alembic stamp head        # OU, se o banco já tinha as tabelas criadas antes do
 python run_server.py
 ```
 
-- API em `http://localhost:8000`, documentação em `/docs`.
+- API em `http://localhost:8001`, documentação em `/docs`.
 - `Backend/models/bmnet.pth` precisa existir.
 - O backend **não inicia** sem `DATABASE_URL` e `SECRET_KEY`.
 
@@ -47,7 +47,7 @@ npm ci
 npm run dev
 ```
 
-Abre em `http://localhost:8080`. A API vem de `VITE_API_URL` (padrão `http://localhost:8000`); para mudar, copie `Frontend/.env.example` para `Frontend/.env.local`.
+Abre em `http://localhost:8080`. A API vem de `VITE_API_URL` (padrão `http://localhost:8001`); para mudar, copie `Frontend/.env.example` para `Frontend/.env.local`.
 
 ## Docker Compose
 
@@ -56,7 +56,7 @@ Copy-Item .env.example .env      # na raiz; preencha POSTGRES_PASSWORD e SECRET_
 docker compose up --build
 ```
 
-Sobe Postgres (porta 5432, só em localhost), backend (8000) e frontend (80). O compose recusa iniciar sem `POSTGRES_PASSWORD` e `SECRET_KEY`. Se o volume do Postgres já tem tabelas de antes do Alembic, rode `alembic stamp head` dentro do container do backend uma vez. **Este fluxo não foi executado na sessão da Fase 0** (Docker indisponível).
+Sobe Postgres (porta 5432, só em localhost), backend (8001 no host) e frontend (80). O compose recusa iniciar sem `POSTGRES_PASSWORD` e `SECRET_KEY`. Se o volume do Postgres já tem tabelas de antes do Alembic, rode `alembic stamp head` dentro do container do backend uma vez. Este fluxo foi validado em 2026-12-09.
 
 ## Verificações
 
@@ -69,7 +69,7 @@ Sobe Postgres (porta 5432, só em localhost), backend (8000) e frontend (80). O 
 | Tipos do frontend | `Frontend`: `npx tsc -p tsconfig.app.json --noEmit` |
 | Build do frontend | `Frontend`: `npm run build` |
 | Formatação do frontend | `Frontend`: `npm run format:check` |
-| API no ar | `GET http://localhost:8000/health` retorna `model_loaded: true` |
+| API no ar | `GET http://localhost:8001/health` retorna `model_loaded: true` |
 
 ## Hooks de pre-commit (opcional, recomendado)
 

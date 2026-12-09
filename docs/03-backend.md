@@ -1,6 +1,6 @@
 # Backend
 
-FastAPI em `Backend/`. Ponto de entrada: `app.main:app` (iniciado por `run_server.py`, porta 8000, `reload=True`).
+FastAPI em `Backend/`. Ponto de entrada: `app.main:app` (iniciado por `run_server.py`, porta 8000 dentro do container, publicada no host como 8001, `reload=True`).
 
 ## Estrutura
 

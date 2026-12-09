@@ -1,6 +1,6 @@
 # API HTTP
 
-Base local: `http://localhost:8000`. Documentação interativa gerada pelo FastAPI em `/docs`. Rotas protegidas exigem `Authorization: Bearer <token>`.
+Base local: `http://localhost:8001`. Documentação interativa gerada pelo FastAPI em `/docs`. Rotas protegidas exigem `Authorization: Bearer <token>`.
 
 ## Autenticação
 

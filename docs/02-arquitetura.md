@@ -41,12 +41,12 @@ sequenceDiagram
 
 ## Implantação atual (`docker-compose.yml`)
 
-Três serviços na rede `my-net`: `postgres-db` (porta 5432), `my-measurements-backend` (8000) e `my-measurements-frontend` (80, nginx). O backend monta `Backend/models`, `uploads` e `temp` como volumes.
+Três serviços na rede `my-net`: `postgres-db` (porta 5432), `my-measurements-backend` (8001 no host) e `my-measurements-frontend` (80, nginx). O backend monta `Backend/models`, `uploads` e `temp` como volumes.
 
 Observações (após a Fase 0):
 - Segredos e senha do banco vêm de um `.env` na raiz (modelo em `.env.example`); o compose recusa iniciar sem `POSTGRES_PASSWORD` e `SECRET_KEY`.
 - Os contextos de build usam `./Backend` e `./Frontend`. O backend só inicia depois do Postgres ficar saudável e executa `alembic upgrade head` ao subir.
-- A URL da API é compilada no frontend pelo argumento `VITE_API_URL` (padrão `http://localhost:8000`, que o navegador acessa).
+- A URL da API é compilada no frontend pelo argumento `VITE_API_URL` (padrão `http://localhost:8001`, que o navegador acessa).
 - O compose **não foi executado** nesta sessão (Docker indisponível); validar com `docker compose up --build`.
 
 Ver [10-divida-tecnica.md](10-divida-tecnica.md).

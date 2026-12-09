@@ -23,7 +23,7 @@
 
 ## Chamadas à API
 
-A base da API vem de `src/lib/api.ts` (`API_URL`, lida de `VITE_API_URL` em tempo de build; padrão `http://localhost:8000`). Usada em `AuthContext.tsx`, `PhotoUploadForm.tsx`, `MeasurementDisplay.tsx`, `MeasurementHistory.tsx` e `Profile.tsx`. O mesmo arquivo tem `getErrorMessage` para tratar erros `unknown`. Modelo de variáveis em `Frontend/.env.example`.
+A base da API vem de `src/lib/api.ts` (`API_URL`, lida de `VITE_API_URL` em tempo de build; padrão `http://localhost:8001`). Usada em `AuthContext.tsx`, `PhotoUploadForm.tsx`, `MeasurementDisplay.tsx`, `MeasurementHistory.tsx` e `Profile.tsx`. O mesmo arquivo tem `getErrorMessage` para tratar erros `unknown`. Modelo de variáveis em `Frontend/.env.example`.
 
 O proxy `/api` e o host de HMR que apontavam para uma VM temporária (`manusvm.computer`) foram removidos do `vite.config.ts`.
 

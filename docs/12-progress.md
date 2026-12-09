@@ -76,7 +76,7 @@ Formato: contexto, decisão, consequências.
 
 Depois da formatação do legado (commit `style:`): Ruff e Black limpos, 17 testes, Prettier limpo, ESLint 0 erros, tsc e build ok.
 
-**Docker validado (2026-12-09):** `docker compose up --build` sobe os 3 containers; a migration 0001 roda no PostgreSQL; `/health` retorna `model_loaded: true`; registro, login e rota autenticada funcionam (testados por dentro do container); o frontend responde 200 em `http://localhost/` (porta 80). Observação: a porta 8000 do host pode estar ocupada por outro processo (o VS Code, nesta máquina), o que impede o acesso do navegador à API.
+**Docker validado (2026-12-09):** `docker compose up --build` sobe os 3 containers; a migration 0001 roda no PostgreSQL; `/health` retorna `model_loaded: true`; registro, login e rota autenticada funcionam (testados por dentro do container); o frontend responde 200 em `http://localhost/` (porta 80). A porta 8000 do host estava ocupada pelo VS Code, então a API foi publicada em 8001 (compose, `VITE_API_URL` e padrões do frontend).
 
 **Não executado:** CI no GitHub (nenhum push); testes de frontend (não existem).
 

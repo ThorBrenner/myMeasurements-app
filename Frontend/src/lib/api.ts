@@ -4,7 +4,7 @@
  * Set `VITE_API_URL` at build time (see `.env.example`); falls back to the
  * local development server.
  */
-export const API_URL: string = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(
+export const API_URL: string = (import.meta.env.VITE_API_URL ?? "http://localhost:8001").replace(
   /\/$/,
   "",
 );
