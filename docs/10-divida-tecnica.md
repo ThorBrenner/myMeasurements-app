@@ -23,7 +23,7 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | 10 | Sem `ImageOps.exif_transpose` | `services/image_service.py:35` |
 | 11 | Altura e peso sem normalização; gênero e idade ignorados | `models/bmnet.py`, `routers/measurements.py` |
 | 12 | Backbones congelados | `models/bmnet.py:18` |
-| 13 | Troca peito/cintura mascara erros | `services/prediction_service.py:103` |
+| 13 | **Resolvido.** Troca peito/cintura e override de altura mascaravam erros | removidos de `services/prediction_service.py` |
 | 14 | Código e dados de treino ausentes; sem métricas | repositório |
 | 15 | **Resolvido (Fase 0).** `MNASNet1_0_Weights.DEFAULT` baixa pesos da internet a cada carga, mesmo com checkpoint próprio | `models/bmnet.py:13` |
 

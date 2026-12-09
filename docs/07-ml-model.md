@@ -1,4 +1,35 @@
-# Modelo de IA (BMnet)
+# Modelo de IA
+
+## Modelo em produção: `ridge-v1` (2026-12-09)
+
+A API **não usa mais a cabeça do BMnet**. Ela usa os backbones congelados do `bmnet.pth` apenas para extrair 2.560 features (frontal + lateral) e aplica `linear(altura, peso[, gênero]) + resíduo ridge(features)` (`Backend/app/services/ridge_model.py`, artefato `Backend/models/ridge_v1.npz`, gerado por `ml/export_ridge.py`). Motivo: nos experimentos 1 a 3 foi o modelo mais robusto (ver abaixo), roda em CPU e é determinístico.
+
+Pipeline: EXIF -> rembg -> máscara binária (`alpha > 127`) -> **recorte pela caixa da silhueta com preenchimento quadrado** -> 224x224 -> normalização ImageNet -> backbones -> ridge. O recorte e o tensor ficam em `Backend/app/services/silhouette.py`, que é cópia byte a byte de `ml/preprocess.py` (um teste falha se divergirem).
+
+Variantes no mesmo artefato: com gênero (`male`/`female`) e só altura e peso (qualquer outro valor, como o `other` do formulário). Erro médio absoluto em cm, por foto, medido com a própria classe de inferência da API; modelo reajustado em todo o treino (alpha 1e4, escolhido por validação por pessoa):
+
+| Variante | Test A | Test B |
+|---|---|---|
+| Com gênero | **1,30** | **1,50** |
+| Só altura e peso | 1,34 | 1,56 |
+| *`bmnet.pth` original* | *2,42* | *2,57* |
+
+Verificação: as previsões da API coincidem com as do script de exportação (diferença 0,0 cm em 7 fotos x 14 medidas), e a rota `upload-photos` foi exercitada de ponta a ponta no Docker (login, upload, `rembg`, gravação).
+
+**O que NÃO está validado (importante):**
+- Os números acima são com **silhuetas do BodyM** (captura controlada, rótulos de scan 3D). **Nenhuma foto real de usuário foi testada**, nem com fita métrica. O erro real tende a ser maior.
+- Na verificação ponta a ponta usei **fotos sintéticas** (corpo colorido gerado a partir de máscara do BodyM), só para exercitar a rota. Não medem precisão.
+- A checagem de confiança da máscara (`MIN_MASK_CONFIDENCE = 0.6` em `image_service.py`) é uma heurística calibrada com apenas duas imagens (uma foto em branco, 0,34; uma figura sintética, 0,94). Pode rejeitar fotos reais boas ou aceitar fotos ruins.
+- Depende de uma pessoa, em pé, de corpo inteiro, fundo simples, e das duas vistas (frontal e lateral). Roupas largas, poses diferentes e vários corpos não foram avaliados.
+- O artefato deriva do BodyM (uso **não comercial**) e não está no git.
+
+Para regerar o artefato: `python ml/export_ridge.py` a partir de `ml/` (usa `ml/data/` e `Backend/models/bmnet.pth`).
+
+---
+
+# BMnet original (referência histórico-técnica)
+
+O texto abaixo descreve o BMnet como foi recebido; a API deixou de usar a sua cabeça e o pipeline de pré-processamento descrito aqui (substituídos como acima).
 
 ## Arquitetura (`Backend/app/models/bmnet.py`)
 

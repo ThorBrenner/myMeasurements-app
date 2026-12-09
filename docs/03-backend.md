@@ -33,7 +33,8 @@ Backend/
 ## Serviços
 
 - **ImageService** (`services/image_service.py`): abre a imagem, remove o fundo com `rembg`, gera máscara branca sobre preto, redimensiona para 224x224 e normaliza com média/desvio do ImageNet.
-- **PredictionService** (`services/prediction_service.py`): carrega `BMnet` e os pesos (CPU ou CUDA), roda a inferência e aplica pós-processamento (mínimo 0.1, corrige altura se divergir mais de 20, troca peito e cintura se cintura > peito, arredonda para 1 casa).
+- **PredictionService** (`services/prediction_service.py`): carrega os backbones do `bmnet.pth` (só as features de imagem) e o modelo `ridge-v1` (`services/ridge_model.py`, `models/ridge_v1.npz`), prediz as 14 medidas e só garante mínimo 0.1 e arredondamento para 1 casa. A troca peito/cintura e o override de altura foram removidos.
+- **ImageService** (`services/image_service.py`): EXIF, remoção de fundo (rembg), máscara binária (`alpha > 127`), checagem de confiança da máscara, recorte e tensor (`services/silhouette.py`, cópia exata de `ml/preprocess.py`).
 
 Existe uma única instância de cada serviço, criada em `routers/measurements.py`. `main.py` a importa e carrega o modelo no startup. O `PredictionService` instancia `BMnet(pretrained=False)`, então o checkpoint é carregado sem baixar pesos ImageNet.
 

@@ -51,6 +51,12 @@ Formato: contexto, decisão, consequências.
 - **Decisão**: venv em `Backend/.venv` com torch 2.7.1 e torchvision 0.22.1 (CPU); o CI usa o mesmo par.
 - **Consequências**: `requirements.txt` continua sem versões fixas (item 20 da dívida técnica); fixar versões é trabalho futuro.
 
+### ADR-009: A API usa features congeladas + ridge, não a cabeça do BMnet (2026-12-09)
+
+- **Contexto:** nos experimentos 1 a 3 o modelo mais robusto foi `linear(altura, peso, gênero) + ridge(features)` (1,30 e 1,50 cm). O `bmnet.pth` original ficou em 2,42 e 2,57 cm e o fine-tuning não mostrou ganho confiável.
+- **Decisão:** servir o ridge (`ridge-v1`), reaproveitando os backbones do `bmnet.pth` e o recorte da silhueta; gênero opcional na API (sem gênero, usa a variante só com altura e peso); removidos o override de altura e a troca peito/cintura.
+- **Consequências:** o backend precisa de `ridge_v1.npz` (fora do git); o pré-processamento fica em um módulo único copiado de `ml/` (teste de sincronia); desempenho em fotos reais ainda não medido.
+
 ### ADR-003: Inferência em CPU para publicação (proposta, 2026-12-09)
 
 - **Contexto**: o modelo é pequeno (31 MB) e o computador do autor não tem GPU forte.
@@ -71,6 +77,7 @@ Formato: contexto, decisão, consequências.
 - **Experimento 1 (normalização):** melhor variante 2,01 e 2,17 cm, ainda pior que a regressão linear (1,62 e 1,74). Detalhes em [07-ml-model.md](07-ml-model.md). Próximo: modelar o resíduo sobre a regressão linear.
 - **Experimento 2 (resíduo sobre a regressão linear):** 1,35 e 1,58 cm sem gênero, 1,31 e 1,52 com gênero, contra 1,62 e 1,74 da regressão sozinha e 2,42 e 2,57 do `bmnet.pth` atual. As imagens ajudam, mas pouco. Detalhes em [07-ml-model.md](07-ml-model.md).
 - **Experimento 3 (Kaggle, 4 rodadas, 1 semente):** recorte quase não muda nada (1,34 e 1,55); backbone treinado sem gênero piora (sobreajuste); a única rodada que melhora é a com gênero e augmentation (1,22 no Test A, 1,56 no Test B), sem evidência de superar o ridge com gênero (1,31 e 1,52). Detalhes em [07-ml-model.md](07-ml-model.md).
+- **API com o modelo ridge (ADR-009):** `ridge-v1` no backend (gênero opcional, validação de faixas, 422 para foto sem pessoa clara). Testes: 35 no backend (inclui o artefato real); paridade API x exportação confirmada; rota exercitada no Docker com fotos **sintéticas**. **Não medido:** desempenho com fotos reais de usuários.
 - **Não feito:** repetir o fine-tuning com várias sementes e controles; gênero como entrada, augmentation; checagem da licença no texto do dataset; checagem de diversidade (gênero, idade, etnia) do BodyM.
 
 ## Testes e verificações executados (2026-12-09)

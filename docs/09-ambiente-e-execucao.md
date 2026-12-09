@@ -35,8 +35,8 @@ alembic stamp head        # OU, se o banco já tinha as tabelas criadas antes do
 python run_server.py
 ```
 
-- API em `http://localhost:8001`, documentação em `/docs`.
-- `Backend/models/bmnet.pth` precisa existir.
+- API em `http://localhost:8000` (8001 no Docker), documentação em `/docs`.
+- `Backend/models/bmnet.pth` e `Backend/models/ridge_v1.npz` precisam existir. O segundo **não vem no git** (licença do BodyM, ADR-004); gere com `python ml/export_ridge.py` (precisa de `ml/data/`, ver [07-ml-model.md](07-ml-model.md)). Sem ele o backend não inicia.
 - O backend **não inicia** sem `DATABASE_URL` e `SECRET_KEY`.
 
 ## Frontend local
