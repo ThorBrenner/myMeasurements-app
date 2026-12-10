@@ -9,7 +9,7 @@
 
 ## Backend local
 
-Use um venv do projeto. O Python global desta máquina tem `torch` e `torchvision` incompatíveis entre si e **não** importa o backend (item 24 de [10-divida-tecnica.md](10-divida-tecnica.md)).
+Use um venv do projeto. O Python global desta máquina tem `torch` e `torchvision` incompatíveis entre si e **não** serve para exportar o modelo (item 24 de [10-divida-tecnica.md](10-divida-tecnica.md)).
 
 ```powershell
 cd Backend
@@ -36,7 +36,7 @@ python run_server.py
 ```
 
 - API em `http://localhost:8000` (8001 no Docker), documentação em `/docs`.
-- `Backend/models/bmnet.pth` e `Backend/models/ridge_v1.npz` precisam existir. O segundo **não vem no git** (licença do BodyM, ADR-004); gere com `python ml/export_ridge.py` (precisa de `ml/data/`, ver [07-ml-model.md](07-ml-model.md)). Sem ele o backend não inicia.
+- A API precisa de `Backend/models/backbones.onnx` e `Backend/models/ridge_v1.npz`, que **não vêm no git**. Gere o primeiro com `python ml/export_onnx.py` (usa `bmnet.pth`, precisa das dependências de desenvolvimento) e o segundo com `python ml/export_ridge.py` (precisa de `ml/data/`; licença do BodyM, ADR-004).
 - O backend **não inicia** sem `DATABASE_URL` e `SECRET_KEY`.
 
 ## Frontend local

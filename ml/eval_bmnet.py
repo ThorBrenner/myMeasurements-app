@@ -37,7 +37,7 @@ TRANSFORM = transforms.Compose(
 
 def load_bmnet_class():
     """Import ``BMnet`` straight from its file (avoids the app's settings)."""
-    path = ROOT / "Backend" / "app" / "models" / "bmnet.py"
+    path = ROOT / "ml" / "bmnet.py"
     spec = importlib.util.spec_from_file_location("bmnet_module", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

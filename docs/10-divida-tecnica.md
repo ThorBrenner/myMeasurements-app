@@ -64,7 +64,7 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 ## P2: limpeza
 
 - ~~Arquivos `.pyc` e `__pycache__` versionados.~~ Resolvido: removidos do índice e ignorados.
-- `bmnet.pth` (31 MB) no git; mover para Git LFS ou Hugging Face Hub.
+- `bmnet.pth` (31 MB) no git; mover para Git LFS ou Hugging Face Hub. Os artefatos servidos (`backbones.onnx`, `ridge_v1.npz`) ficam fora do git.
 - ~~`docker-compose.yml`: contextos e `healthcheck` com `curl`.~~ Resolvido (healthcheck em Python; contextos corrigidos). Não executado.
 - ~~`Frontend/Dockerfile`: `npm install --frozen-lockfile`.~~ Resolvido (`npm ci`).
 - ~~`Frontend/vite.config.ts`: proxy para `manusvm.computer`.~~ Resolvido.

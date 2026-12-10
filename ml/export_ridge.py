@@ -30,7 +30,7 @@ import numpy as np
 import torch
 from baseline_hw import MEASURES, mae_table
 from eval_bmnet import ROOT, load_bmnet_class
-from preprocess import to_tensor
+from preprocess import to_input
 from train_finetune import lin_design, load_split
 
 ALPHAS = [1e2, 1e3, 3e3, 1e4, 3e4, 1e5]
@@ -52,8 +52,8 @@ def backbone_features(model, imgs: np.ndarray, bs: int = 64) -> np.ndarray:
     out = []
     for i in range(0, len(imgs), bs):
         chunk = imgs[i : i + bs]
-        front = torch.stack([to_tensor(c[0]) for c in chunk])
-        side = torch.stack([to_tensor(c[1]) for c in chunk])
+        front = torch.from_numpy(np.stack([to_input(c[0]) for c in chunk]))
+        side = torch.from_numpy(np.stack([to_input(c[1]) for c in chunk]))
         out.append(torch.cat([model.backbone_front(front), model.backbone_side(side)], 1).numpy())
         print(f"  features {min(i + bs, len(imgs))}/{len(imgs)}", end="\r", flush=True)
     print()

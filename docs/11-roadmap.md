@@ -36,7 +36,8 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 
 ## Fase 3: serviço de inferência
 
-- Exportar para ONNX e servir em CPU.
+- [x] Exportar para ONNX e servir em CPU, sem PyTorch na API.
+- [ ] Reconstruir e medir a imagem Docker sem PyTorch.
 - [x] Inferência fora do event loop; um único serviço compartilhado.
 - [x] Limites de upload e mensagens de erro seguras.
 - [x] Rate limit (em memória, um servidor).

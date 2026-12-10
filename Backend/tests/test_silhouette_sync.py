@@ -2,9 +2,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
 
-from app.services.silhouette import SIZE, crop_to_square, to_tensor
+from app.services.silhouette import SIZE, crop_to_square, to_input
 
 ML_COPY = Path(__file__).resolve().parents[2] / "ml" / "preprocess.py"
 API_COPY = Path(__file__).resolve().parents[1] / "app" / "services" / "silhouette.py"
@@ -40,10 +39,10 @@ def test_empty_mask_gives_an_empty_crop():
     assert not crop_to_square(np.zeros((50, 50), dtype=np.uint8)).any()
 
 
-def test_to_tensor_shape_and_normalization():
+def test_to_input_shape_and_normalization():
     crop = np.zeros((SIZE, SIZE), dtype=np.uint8)
     crop[:, :112] = 255
-    tensor = to_tensor(crop)
-    assert tensor.shape == (3, SIZE, SIZE) and tensor.dtype == torch.float32
+    tensor = to_input(crop)
+    assert tensor.shape == (3, SIZE, SIZE) and tensor.dtype == np.float32
     assert tensor[0, 0, 0] == pytest.approx((1 - 0.485) / 0.229)
     assert tensor[0, 0, -1] == pytest.approx(-0.485 / 0.229)

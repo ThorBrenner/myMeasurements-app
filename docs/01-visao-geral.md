@@ -8,7 +8,7 @@ Aplicação web que estima **medidas corporais** a partir de duas fotos do usuá
 
 - Projeto retomado após pausa. O fluxo ponta a ponta existe: cadastro/login, upload de fotos, predição, histórico, dashboard e perfil.
 - O pacote `Mobile` foi removido do repositório (commit `e698508`).
-- O modelo treinado está em `Backend/models/bmnet.pth`. **O código e os dados de treino não estão no repositório** (ver [07-ml-model.md](07-ml-model.md)).
+- Os pesos de origem estão em `Backend/models/bmnet.pth`; a API usa os artefatos exportados `backbones.onnx` e `ridge_v1.npz`. **O código e os dados de treino não estão no repositório** (ver [07-ml-model.md](07-ml-model.md)).
 - Há testes de backend, CI e migrations Alembic; o frontend não tem testes.
 - A precisão com fotos reais **ainda não foi medida** (ver [15-protocolo-validacao-fotos-reais.md](15-protocolo-validacao-fotos-reais.md)).
 - Ainda não está publicado: URLs, segredos e CORS estão configurados para desenvolvimento (ver [10-divida-tecnica.md](10-divida-tecnica.md)).

@@ -3,7 +3,6 @@ import io
 
 import numpy as np
 import pytest
-import torch
 from PIL import Image
 
 from app.services.image_service import ImageService, NoPersonFoundError
@@ -33,9 +32,9 @@ def test_process_image_returns_normalized_cropped_tensor(monkeypatch):
 
     tensor = asyncio.run(service.process_image(_png_bytes()))
 
-    assert isinstance(tensor, torch.Tensor)
+    assert isinstance(tensor, np.ndarray)
     assert tensor.shape == (3, 224, 224)
-    assert tensor.dtype == torch.float32
+    assert tensor.dtype == np.float32
     # Black background and white body after ImageNet normalization.
     assert tensor.min() < -1.5
     assert tensor.max() > 2.0
@@ -48,7 +47,7 @@ def test_body_position_in_the_frame_does_not_matter(monkeypatch):
     monkeypatch.setattr(service, "_remove_background", _fake_remove((60, 100), (35, 45)))
     b = asyncio.run(service.process_image(_png_bytes()))
     # Different framing, same body shape (30x120 vs 10x40): nearly the same input.
-    assert (a - b).abs().mean() < 0.3
+    assert np.abs(a - b).mean() < 0.3
 
 
 def test_photo_without_a_person_is_reported(monkeypatch):

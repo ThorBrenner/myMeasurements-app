@@ -12,7 +12,6 @@ body and wastes most pixels on background.
 from __future__ import annotations
 
 import numpy as np
-import torch
 from PIL import Image
 
 SIZE = 224
@@ -52,7 +51,7 @@ def crop_to_square(mask: np.ndarray, size: int = SIZE, margin: float = MARGIN) -
     return np.asarray(out, dtype=np.uint8)
 
 
-def to_tensor(crop: np.ndarray) -> torch.Tensor:
+def to_input(crop: np.ndarray) -> np.ndarray:
     """Turn a cropped silhouette into the normalized 3-channel network input.
 
     Parameters
@@ -62,11 +61,11 @@ def to_tensor(crop: np.ndarray) -> torch.Tensor:
 
     Returns
     -------
-    torch.Tensor
-        ``float32`` tensor ``(3, size, size)`` normalized with ImageNet
+    np.ndarray
+        ``float32`` array ``(3, size, size)`` normalized with ImageNet
         statistics.
     """
-    x = torch.from_numpy(crop.astype(np.float32) / 255.0).unsqueeze(0).expand(3, -1, -1)
-    mean = torch.tensor(IMAGENET_MEAN).view(3, 1, 1)
-    std = torch.tensor(IMAGENET_STD).view(3, 1, 1)
-    return ((x - mean) / std).contiguous()
+    x = crop.astype(np.float32) / 255.0
+    mean = np.array(IMAGENET_MEAN, np.float32).reshape(3, 1, 1)
+    std = np.array(IMAGENET_STD, np.float32).reshape(3, 1, 1)
+    return (np.broadcast_to(x, (3, *x.shape)) - mean) / std
