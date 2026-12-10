@@ -120,10 +120,9 @@ const Upload = () => {
           <div className="flex items-start">
             <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
             <div>
-              <h4 className="font-medium text-blue-900 mb-1">Privacy & Security</h4>
+              <h4 className="font-medium text-blue-900 mb-1">Privacy</h4>
               <p className="text-sm text-blue-700">
-                Your photos are processed locally and securely. We don't store your images
-                permanently, and all data is encrypted during processing.
+                Your photos are sent to our server to estimate the measurements and are not saved.
                 <Link to="/privacy" className="underline font-medium ml-1">
                   Read our privacy policy
                 </Link>

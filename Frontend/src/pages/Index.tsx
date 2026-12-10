@@ -117,7 +117,7 @@ const Index = () => {
               <Shield className="h-12 w-12 text-indigo-600 mx-auto mb-4" />
               <CardTitle>Privacy First</CardTitle>
               <CardDescription>
-                Your photos are processed securely and never stored permanently
+                Your photos are used to estimate your measurements and are not saved
               </CardDescription>
             </CardHeader>
           </Card>
