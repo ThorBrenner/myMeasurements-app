@@ -19,6 +19,7 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app.core import auth as core_auth  # noqa: E402
+from app.core.consent import CONSENT_VERSION  # noqa: E402
 from app.core.rate_limit import ALL_LIMITERS  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.database import Base  # noqa: E402
@@ -64,7 +65,7 @@ def client(db_session):
 
 @pytest.fixture()
 def auth_headers(client):
-    """Register a user, log in and return Bearer headers."""
+    """Register a user who consented to photo processing; return Bearer headers."""
     client.post(
         "/auth/register",
         json={"email": "ana@example.com", "name": "Ana", "password": "s3cret-pass"},
@@ -72,7 +73,9 @@ def auth_headers(client):
     response = client.post(
         "/auth/login", json={"email": "ana@example.com", "password": "s3cret-pass"}
     )
-    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+    headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
+    client.post("/auth/me/consent", json={"version": CONSENT_VERSION}, headers=headers)
+    return headers
 
 
 @pytest.fixture()

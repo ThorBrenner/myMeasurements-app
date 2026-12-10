@@ -8,7 +8,9 @@ Base local: `http://localhost:8001`. Documentação interativa gerada pelo FastA
 |---|---|---|---|
 | POST | `/auth/register` | JSON `{email, name, password}` | `{id, email, name}`. Erro 400 se o e-mail já existe; 422 se a senha tiver menos de 8 caracteres ou mais de 72 bytes |
 | POST | `/auth/login` | JSON `{email, password}` | `{access_token, token_type: "bearer"}`. Erro 401 se inválido |
-| GET | `/auth/me` | | `{id, email, name}` (protegida). Token inválido ou usuário inexistente: 401 |
+| GET | `/auth/me` | | `{id, email, name, has_photo_consent}` (protegida). Token inválido ou usuário inexistente: 401 |
+| POST | `/auth/me/consent` | JSON `{version}`. Registra o consentimento (versão e data). 409 se a versão não for a atual (`core/consent.py`) |
+| DELETE | `/auth/me/consent` | 204. Revoga o consentimento; as medidas salvas permanecem |
 | DELETE | `/auth/me` | JSON `{password}` | 204. Apaga a conta e todas as medidas do usuário (protegida). Senha errada: 403 |
 
 ### Limites de requisições
@@ -28,7 +30,7 @@ O IP é o da conexão; `X-Forwarded-For` é ignorado porque o cliente pode forj�
 
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/measurements/upload-photos` | `multipart/form-data`: `height` (100 a 250 cm), `weight` (25 a 400 kg), `gender` (opcional), `front_photo`, `side_photo`. Processa as fotos, prediz e salva. Resposta: `{success, measurement, model: {name, used_gender}, message}`. Erros: 422 se altura/peso fora da faixa, arquivo que não é imagem, resolução acima de 64 MP ou sem pessoa clara na foto; 413 se uma foto passar de `MAX_IMAGE_SIZE` (10 MB); 401 sem token |
+| POST | `/measurements/upload-photos` | `multipart/form-data`: `height` (100 a 250 cm), `weight` (25 a 400 kg), `gender` (opcional), `front_photo`, `side_photo`. Processa as fotos, prediz e salva. Resposta: `{success, measurement, model: {name, used_gender}, message}`. Erros: 422 se altura/peso fora da faixa, arquivo que não é imagem, resolução acima de 64 MP ou sem pessoa clara na foto; 403 sem consentimento vigente; 413 se uma foto passar de `MAX_IMAGE_SIZE` (10 MB); 401 sem token |
 | GET | `/measurements/` | Lista as medidas do usuário, da mais recente para a mais antiga |
 | GET | `/measurements/{id}` | Uma medida (404 se não for do usuário) |
 | POST | `/measurements/` | Cria medida manual com todos os campos enviados |
