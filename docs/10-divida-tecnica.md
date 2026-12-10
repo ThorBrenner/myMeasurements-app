@@ -12,16 +12,16 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | 4 | **Resolvido (Fase 0).** CORS aberto com credenciais | `Backend/app/main.py:37` |
 | 5 | **Resolvido (Fase 0).** `http://localhost:8000` fixo no frontend | `AuthContext.tsx`, `PhotoUploadForm.tsx`, `MeasurementDisplay.tsx`, `MeasurementHistory.tsx`, `Profile.tsx` |
 | 6 | **Resolvido (Fase 0).** `console.log` do token JWT | `Frontend/src/components/AuthContext.tsx` |
-| 7 | Sem consentimento, retenção e exclusão de dados (LGPD) | produto |
+| 7 | **Parcial.** Há exclusão de conta e dados e a política descreve o comportamento real. Faltam consentimento antes do upload, retenção definida e contato | produto |
 
 ## P1: precisão do modelo
 
 | # | Problema | Onde |
 |---|---|---|
-| 8 | Sem recorte pela silhueta; `Resize` distorce a proporção | `services/image_service.py:17` |
-| 9 | Máscara com `alpha > 0`; `_enhance_mask` nunca chamada | `services/image_service.py:88`, `:103` |
-| 10 | Sem `ImageOps.exif_transpose` | `services/image_service.py:35` |
-| 11 | Altura e peso sem normalização; gênero e idade ignorados | `models/bmnet.py`, `routers/measurements.py` |
+| 8 | **Resolvido (Fase 2).** Sem recorte pela silhueta; `Resize` distorcia a proporção | `services/silhouette.py` |
+| 9 | **Resolvido (Fase 2).** Máscara com `alpha > 0` | `services/image_service.py` |
+| 10 | **Resolvido (Fase 2).** Sem correção da orientação EXIF | `services/image_service.py` |
+| 11 | **Parcial.** O `ridge-v1` usa altura, peso e gênero; idade segue sem uso, embora o formulário a exija | `services/ridge_model.py`, `PhotoUploadForm.tsx` |
 | 12 | Backbones congelados | `models/bmnet.py:18` |
 | 13 | **Resolvido.** Troca peito/cintura e override de altura mascaravam erros | removidos de `services/prediction_service.py` |
 | 14 | Código e dados de treino ausentes; sem métricas | repositório |
@@ -32,18 +32,18 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | # | Problema | Onde |
 |---|---|---|
 | 16 | **Resolvido (Fase 0).** `/predict` e `/predict-multi` quebrados (assinatura antiga de `predict`) e sem autenticação | `main.py:80`, `:121` |
-| 17 | Inferência e rembg bloqueiam o event loop em rota `async` | `routers/measurements.py:126` |
+| 17 | **Resolvido.** Inferência e rembg bloqueavam o event loop | `run_in_threadpool` nos serviços |
 | 18 | **Resolvido (Fase 0).** `get_current_user` duplicado (em `core/auth.py` e `routers/auth.py`), com `get_db` repetido em 3 arquivos | backend |
-| 19 | Dois `PredictionService`/`ImageService` independentes | `main.py`, `routers/measurements.py` |
+| 19 | **Resolvido.** Há uma única instância de cada serviço | `routers/measurements.py` |
 | 20 | Sem migrations, sem testes, sem CI | repositório |
-| 21 | `MAX_IMAGE_SIZE` e `validators.py` não aplicados | backend |
-| 22 | Erro 500 devolve `str(e)` ao cliente | `routers/measurements.py:183` |
-| 23 | `POST /measurements/` ignora 8 dos 13 campos de medida | `routers/measurements.py:26` |
+| 21 | **Parcial.** `MAX_IMAGE_SIZE`, limite de pixels e checagem de imagem aplicados; `utils/validators.py` segue sem uso | backend |
+| 22 | **Resolvido.** Erro 500 devolvia `str(e)` ao cliente | `routers/measurements.py:183` |
+| 23 | **Resolvido.** `POST /measurements/` ignorava 8 campos de medida | `routers/measurements.py:26` |
 
 ## Parcialmente tratados na Fase 0
 
 - **20 (migrations, testes, CI):** Alembic, 17 testes de backend e `.github/workflows/ci.yml` existem. O workflow **ainda não foi executado no GitHub**; o frontend continua sem testes.
-- **21:** `MAX_IMAGE_SIZE` e `validators.py` seguem sem uso nas rotas (Fase 3).
+- **21:** `validators.py` segue sem uso (remover ou integrar).
 
 ## Novos itens (encontrados na Fase 0)
 
@@ -55,7 +55,11 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | 27 | Migration `0001` e `docker-compose.yml` não testados em PostgreSQL/Docker | Rodar `docker compose up --build` e `alembic stamp head` no banco existente |
 | 28 | `Backend/Dockerfile` usava Python 3.9, mas o código foi desenvolvido em 3.10 | Atualizado para 3.10 |
 | 29 | Sem `.dockerignore` em `Backend/` e `Frontend/` (o da raiz não vale para esses contextos): `.env` ia para a imagem | **Resolvido (Fase 0)** |
-| 30 | `BodyViewer3D`, textos e LGPD seguem como estavam | Fase 4 |
+| 30 | **Parcial.** Há um manequim 3D coerente com as medidas, ainda não testado em navegador. Não é uma réplica do corpo; as proporções não medidas são fixas. Textos sem i18n | `lib/mannequin.ts`, Fase 4 |
+| 31 | **Resolvido.** O dashboard mostrava tempo, "acurácia", versão de modelo e tamanho de roupa inventados. Os botões "Share" e "Export" passaram a funcionar | `Frontend/src/pages/Dashboard.tsx` |
+| 32 | **P0.** Sem limite de requisições (login e upload) | backend ou proxy |
+| 33 | A landing page promete medidas precisas, sem validação com fotos reais | `Frontend/src/pages/Index.tsx` |
+| 34 | Sem `.gitattributes`: com `core.autocrlf=true` no Windows, `prettier --check` local acusa arquivos não alterados | raiz do repositório |
 
 ## P2: limpeza
 

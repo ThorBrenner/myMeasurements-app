@@ -134,3 +134,41 @@ def test_upload_without_a_person_returns_422(client, auth_headers, monkeypatch):
     r = _upload(client, auth_headers, height="175", weight="70", gender="male")
     assert r.status_code == 422
     assert "No person" in r.json()["detail"]
+
+
+def test_manual_measurement_persists_every_field(client, auth_headers):
+    fields = list(measurements_router.schemas.BodyMeasurementCreate.model_fields)
+    payload = {name: float(i + 1) for i, name in enumerate(fields)}
+
+    created = client.post("/measurements/", json=payload, headers=auth_headers).json()
+
+    assert {name: created[name] for name in fields} == payload
+
+
+def test_upload_rejects_oversized_photo(client, auth_headers, monkeypatch):
+    monkeypatch.setattr(measurements_router.settings, "MAX_IMAGE_SIZE", 10)
+    r = _upload(client, auth_headers, height="175", weight="70")
+    assert r.status_code == 413
+
+
+def test_upload_rejects_a_file_that_is_not_an_image(client, auth_headers):
+    r = client.post(
+        "/measurements/upload-photos",
+        data={"height": "175", "weight": "70"},
+        files={
+            "front_photo": ("front.png", b"not an image", "image/png"),
+            "side_photo": ("side.png", b"not an image", "image/png"),
+        },
+        headers=auth_headers,
+    )
+    assert r.status_code == 422
+
+
+def test_upload_failure_does_not_leak_internal_details(client, auth_headers, monkeypatch):
+    async def broken(_data):
+        raise RuntimeError("secret path /srv/models")
+
+    monkeypatch.setattr(measurements_router.image_service, "process_image", broken)
+    r = _upload(client, auth_headers, height="175", weight="70")
+    assert r.status_code == 500
+    assert r.json()["detail"] == "Error processing photos"

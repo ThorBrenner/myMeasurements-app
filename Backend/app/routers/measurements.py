@@ -1,3 +1,4 @@
+import logging
 from typing import List
 from uuid import uuid4
 
@@ -5,11 +6,14 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.auth import get_current_user, get_db
+from app.core.config import settings
 from app.models import measurements as measurements_model
 from app.models import schemas
 from app.models.user import User
-from app.services.image_service import ImageService, NoPersonFoundError
+from app.services.image_service import ImageService, InvalidImageError, NoPersonFoundError
 from app.services.prediction_service import PredictionService
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/measurements")
 
@@ -18,6 +22,15 @@ WEIGHT_RANGE_KG = (25.0, 400.0)
 
 image_service = ImageService()
 prediction_service = PredictionService()
+
+
+async def _read_photo(photo: UploadFile) -> bytes:
+    """Read an upload, refusing files above ``MAX_IMAGE_SIZE`` with a 413."""
+    data = await photo.read(settings.MAX_IMAGE_SIZE + 1)
+    if len(data) > settings.MAX_IMAGE_SIZE:
+        limit_mb = settings.MAX_IMAGE_SIZE // (1024 * 1024)
+        raise HTTPException(status_code=413, detail=f"Each photo must be at most {limit_mb} MB")
+    return data
 
 
 @router.post("/", response_model=schemas.BodyMeasurementResponse)
@@ -30,13 +43,7 @@ def create_measurement(
     new_measurement = measurements_model.BodyMeasurement(
         id=str(uuid4()),
         user_id=current_user.id,
-        height_cm=measurement.height_cm,
-        weight_kg=measurement.weight_kg,
-        chest_cm=measurement.chest_cm,
-        waist_cm=measurement.waist_cm,
-        hip_cm=measurement.hip_cm,
-        thigh_cm=measurement.thigh_cm,
-        bicep_cm=measurement.bicep_cm,
+        **measurement.model_dump(),
     )
 
     db.add(new_measurement)
@@ -166,10 +173,10 @@ async def upload_photos_and_calculate(
             f"{WEIGHT_RANGE_KG[0]:.0f} and {WEIGHT_RANGE_KG[1]:.0f} kg",
         )
 
-    try:
-        front_image_data = await front_photo.read()
-        side_image_data = await side_photo.read()
+    front_image_data = await _read_photo(front_photo)
+    side_image_data = await _read_photo(side_photo)
 
+    try:
         # Processar ambas as imagens
         processed_front = await image_service.process_image(front_image_data)
         processed_side = await image_service.process_image(side_image_data)
@@ -218,7 +225,9 @@ async def upload_photos_and_calculate(
             "message": "Photos uploaded and measurements calculated successfully",
         }
 
-    except NoPersonFoundError as e:
+    except (NoPersonFoundError, InvalidImageError) as e:
         raise HTTPException(status_code=422, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error processing photos: {str(e)}")
+    except Exception:
+        # The cause goes to the server log only; clients get a generic message.
+        logger.exception("Photo processing failed")
+        raise HTTPException(status_code=500, detail="Error processing photos")

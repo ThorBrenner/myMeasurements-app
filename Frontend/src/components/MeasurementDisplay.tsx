@@ -3,63 +3,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Ruler, Scale } from "lucide-react";
 import { toast } from "sonner";
-
-const orderedMeasurements = [
-  "weight",
-  "height",
-  "ankle",
-  "arm-length",
-  "bicep",
-  "calf",
-  "chest",
-  "forearm",
-  "hip",
-  "leg-length",
-  "shoulder-breadth",
-  "shoulder-to-crotch",
-  "thigh",
-  "waist",
-  "wrist",
-];
-
-const allowedMeasurements = [...orderedMeasurements];
-
-const labelMap: Record<string, string> = {
-  height: "Height",
-  chest: "Chest",
-  waist: "Waist",
-  hip: "Hips",
-  "shoulder-breadth": "Shoulder Width",
-  "arm-length": "Arm Length",
-  "leg-length": "Leg Length",
-  neck: "Neck",
-  bicep: "Bicep",
-  calf: "Calf",
-  thigh: "Thigh",
-  wrist: "Wrist",
-  ankle: "Ankle",
-  forearm: "Forearm",
-  "shoulder-to-crotch": "Shoulder to Crotch",
-  weight: "Weight",
-};
-
-const keyToFieldMap: Record<string, string> = {
-  height: "height_cm",
-  chest: "chest_cm",
-  waist: "waist_cm",
-  hip: "hip_cm",
-  thigh: "thigh_cm",
-  bicep: "bicep_cm",
-  ankle: "ankle_cm",
-  "arm-length": "arm_length_cm",
-  calf: "calf_cm",
-  forearm: "forearm_cm",
-  "leg-length": "leg_length_cm",
-  "shoulder-breadth": "shoulder_breadth_cm",
-  "shoulder-to-crotch": "shoulder_to_crotch_cm",
-  wrist: "wrist_cm",
-  weight: "weight_kg",
-};
+import { parseApiDate, toMeasurementData, type MeasurementData } from "@/lib/measurements";
 
 const getMeasurementColor = (index: number): string => {
   const colors = [
@@ -84,30 +28,32 @@ const getMeasurementColor = (index: number): string => {
 /** A measurement row as returned by the API (numeric fields may be null). */
 type RawMeasurement = { timestamp: string } & Record<string, string | number | null>;
 
+interface MeasurementDisplayProps {
+  /** Analysis to show; the latest saved one is fetched when absent. */
+  measurements?: object;
+  /** Receives the analysis being shown, so the page can export it. */
+  onData?: (data: MeasurementData) => void;
+}
+
 export const MeasurementDisplay = ({
   measurements: propMeasurements,
-}: {
-  measurements?: Record<string, number>;
-}) => {
-  const [measurements, setMeasurements] = useState<Record<string, number> | null>(null);
+  onData,
+}: MeasurementDisplayProps) => {
+  const [data, setData] = useState<MeasurementData | null>(null);
   const [isLoading, setIsLoading] = useState(!propMeasurements);
 
   useEffect(() => {
     if (propMeasurements) {
-      const converted = Object.fromEntries(
-        Object.entries(keyToFieldMap).map(([key, field]) => [key, propMeasurements[field]]),
-      );
-      const filtered = Object.fromEntries(
-        Object.entries(converted).filter(
-          ([k, v]) => allowedMeasurements.includes(k) && typeof v === "number",
-        ),
-      ) as Record<string, number>;
-      setMeasurements(filtered);
+      setData(toMeasurementData(propMeasurements));
       setIsLoading(false);
     } else {
       fetchLatestMeasurement();
     }
   }, [propMeasurements]);
+
+  useEffect(() => {
+    if (data) onData?.(data);
+  }, [data, onData]);
 
   const fetchLatestMeasurement = async () => {
     try {
@@ -123,19 +69,12 @@ export const MeasurementDisplay = ({
 
       if (!response.ok) throw new Error("Failed to fetch measurements");
 
-      const data: RawMeasurement[] = await response.json();
-      const latest = data.reduce((a, b) => (new Date(a.timestamp) > new Date(b.timestamp) ? a : b));
-
-      const converted = Object.fromEntries(
-        Object.entries(keyToFieldMap).map(([key, field]) => [key, latest[field]]),
+      const rows: RawMeasurement[] = await response.json();
+      if (rows.length === 0) return;
+      const latest = rows.reduce((a, b) =>
+        parseApiDate(a.timestamp) > parseApiDate(b.timestamp) ? a : b,
       );
-      const filtered = Object.fromEntries(
-        Object.entries(converted).filter(
-          ([k, v]) => allowedMeasurements.includes(k) && typeof v === "number",
-        ),
-      ) as Record<string, number>;
-
-      setMeasurements(filtered);
+      setData(toMeasurementData(latest));
     } catch (e) {
       console.error(e);
       toast.error("Error loading measurements");
@@ -148,7 +87,11 @@ export const MeasurementDisplay = ({
     <Card>
       <CardHeader>
         <CardTitle>Latest Body Measurements</CardTitle>
-        <CardDescription>Showing your most recent measurements</CardDescription>
+        <CardDescription>
+          {data?.measuredAt
+            ? `Measured on ${data.measuredAt.toLocaleDateString()}`
+            : "Showing your most recent measurements"}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -156,25 +99,21 @@ export const MeasurementDisplay = ({
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
             <p className="mt-2 text-gray-600">Loading measurements...</p>
           </div>
-        ) : measurements && Object.keys(measurements).length > 0 ? (
+        ) : data && data.items.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {orderedMeasurements.map((key, index) => {
-              const value = measurements[key];
-              if (value == null) return null;
-              return (
-                <div
-                  key={key}
-                  className={`text-center p-3 rounded-lg ${getMeasurementColor(index)}`}
-                >
-                  {key === "height" && <Ruler className="h-5 w-5 mx-auto mb-1" />}
-                  {key === "weight" && <Scale className="h-5 w-5 mx-auto mb-1" />}
-                  <p className="text-sm text-gray-600">{labelMap[key] || key}</p>
-                  <div className="text-lg font-semibold">
-                    {value} {key === "weight" ? "kg" : "cm"}
-                  </div>
+            {data.items.map((item, index) => (
+              <div
+                key={item.field}
+                className={`text-center p-3 rounded-lg ${getMeasurementColor(index)}`}
+              >
+                {item.field === "height_cm" && <Ruler className="h-5 w-5 mx-auto mb-1" />}
+                {item.field === "weight_kg" && <Scale className="h-5 w-5 mx-auto mb-1" />}
+                <p className="text-sm text-gray-600">{item.label}</p>
+                <div className="text-lg font-semibold">
+                  {item.value} {item.unit}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         ) : (
           <div className="text-center py-8">

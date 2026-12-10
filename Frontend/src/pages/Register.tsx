@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/components/AuthContext";
 import { validateEmail, validatePassword } from "@/lib/utils";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/api";
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -41,7 +42,7 @@ export default function Register() {
     if (!formData.password) {
       newErrors.password = "Password is required";
     } else if (!validatePassword(formData.password)) {
-      newErrors.password = "Password must be at least 6 characters long";
+      newErrors.password = "Password must be at least 8 characters long";
     }
 
     if (!formData.confirmPassword) {
@@ -68,13 +69,12 @@ export default function Register() {
       return;
     }
 
-    const success = await register(formData.email, formData.password, formData.name);
-
-    if (success) {
+    try {
+      await register(formData.email, formData.password, formData.name);
       toast.success("Account created successfully!");
       navigate("/");
-    } else {
-      toast.error("This email is already in use");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 

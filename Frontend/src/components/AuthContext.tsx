@@ -1,4 +1,4 @@
-import { API_URL } from "@/lib/api";
+import { API_URL, readApiError } from "@/lib/api";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface User {
@@ -11,8 +11,9 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<boolean>;
-  register: (email: string, password: string, name: string) => Promise<boolean>;
+  register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
+  deleteAccount: (password: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -103,7 +104,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const register = async (email: string, password: string, name: string): Promise<boolean> => {
+  const register = async (email: string, password: string, name: string): Promise<void> => {
     setIsLoading(true);
     try {
       const res = await fetch(`${API_URL}/auth/register`, {
@@ -116,14 +117,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       if (!res.ok) {
-        throw new Error("Registration failed");
+        throw new Error(await readApiError(res, "Registration failed"));
       }
 
-      const success = await login(email, password);
-      return success;
-    } catch (err) {
-      console.error(err);
-      return false;
+      if (!(await login(email, password))) {
+        throw new Error("Account created, but the automatic login failed");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -135,12 +134,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     localStorage.removeItem("token");
   };
 
+  /**
+   * Permanently delete the account and its measurements, then sign out.
+   * @param password - Current password, required by the API.
+   * @throws Error when the API refuses the deletion.
+   */
+  const deleteAccount = async (password: string): Promise<void> => {
+    const res = await fetch(`${API_URL}/auth/me`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      body: JSON.stringify({ password }),
+    });
+
+    if (!res.ok) throw new Error(await readApiError(res, "Could not delete the account"));
+    logout();
+  };
+
   const value = {
     user,
     isAuthenticated,
     login,
     register,
     logout,
+    deleteAccount,
     isLoading,
   };
 

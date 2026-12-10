@@ -4,6 +4,15 @@ Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho q
 
 ## Estado atual
 
+- **2026-12-10 (branch `fix/privacy-and-hardening`, commits locais, sem push):** a Fase 0 e o `ridge-v1` entraram na `main` (PR #15).
+  - API: erro 500 genérico; 413 acima de 10 MB por foto; 422 para arquivo que não é imagem ou acima de 64 MP; senha de 8 a 72 bytes; segmentação e inferência fora do event loop; `POST /measurements/` grava todos os campos.
+  - Conta: `DELETE /auth/me` com senha e botão em `/profile`; removidos telefone, cidade e data de cadastro fictícios; visitante sem login vai para `/login`.
+  - Dashboard: removidos os dados inventados; a data mostrada é a da análise.
+  - "Share" (imagem) e "Export" (`.xlsx`) funcionam no dashboard; imagem e planilha conferidas gerando-as em Node com dados de exemplo, **sem teste no navegador**. O modelo 3D continua no escopo.
+  - Manequim 3D no dashboard (`three` 0.187.0). Verificado: 5 testes da geometria (perímetros e comprimentos iguais aos medidos, altura, apoio no chão) e desenho conferido com um renderizador de teste. **Não testado:** a cena WebGL em navegador.
+  - Privacidade: `/privacy` e os avisos de upload e da página inicial descrevem só o comportamento existente. **Falta** o e-mail de contato.
+  - Verificado: 54 testes de backend; Ruff e Black; `tsc`, ESLint (0 erros) e build; teste de fumaça com os pesos e o `rembg` reais (foto em branco 422, silhueta desenhada 200, exclusão de conta 204). **Não verificado:** as telas novas no navegador e o Docker.
+
 - **2026-12-09 (Fase 0, branch `feature/phase-0-foundation`, 8 commits locais, sem push; os arquivos Docker ainda não foram commitados):**
   - Git: `Backend/.env` e todos os `.pyc` saíram do índice (arquivos locais preservados); `.gitignore` cobre `.env`, caches Python, uploads e artefatos de ML.
   - Backend: `SECRET_KEY` obrigatória e `CORS_ORIGINS` por ambiente; endpoints `/predict`, `/predict-multi` e `/segment` removidos; `get_db` e `get_current_user` com definição única; `BMnet(pretrained=False)` ao carregar checkpoint; camada de banco desacoplada do PyTorch; Alembic com a migration `0001`; `create_all` removido do startup.
@@ -102,8 +111,7 @@ Depois da formatação do legado (commit `style:`): Ruff e Black limpos, 17 test
 ## Bloqueios e decisões pendentes do autor
 
 - **Comercial ou não?** O site terá receita? Define se o BodyM (uso não comercial) e modelos de corpo como o SMPL (licença comercial paga) podem ser usados. Ver [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md).
+- **E-mail de contato** da política de privacidade (`CONTACT_EMAIL` em `Privacy.tsx`).
 - **Credenciais antigas:** a senha de banco que estava em `Backend/.env` e no compose (`123456`) e a chave JWT literal ficaram no histórico do git. Trocar onde forem reais.
-- **Commits:** feitos 8 de 9, com a identidade Git do autor e sem trailers de IA: `chore` (índice e `.gitignore`), `feat(backend)`, `refactor(ml)`, `feat(db)`, `feat(frontend)`, `test`, `docs`, `style`. **Falta** o `build(docker)` (`docker-compose.yml`, os dois `Dockerfile`, os dois `.dockerignore` e `.env.example` da raiz), que espera o teste dos containers. Nada foi enviado ao GitHub.
-- **Docker:** reiniciar o Docker Desktop e executar `docker compose up --build` na raiz (precisa de `.env` na raiz; o modelo está em `.env.example`).
 
 - Código e dados de treino do BMnet não foram encontrados no repositório (ver [07-ml-model.md](07-ml-model.md)).

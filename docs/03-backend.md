@@ -23,7 +23,7 @@ Backend/
     models/user.py           # tabela users
     models/measurements.py   # tabela body_measurements
     models/schemas.py        # schemas Pydantic
-    routers/auth.py          # /auth/register, /auth/login, /auth/me
+    routers/auth.py          # /auth/register, /auth/login, /auth/me (consulta e exclusão)
     routers/measurements.py  # CRUD e /measurements/upload-photos
     services/image_service.py       # remoção de fundo e silhueta
     services/prediction_service.py  # carga do modelo e predição
@@ -32,9 +32,8 @@ Backend/
 
 ## Serviços
 
-- **ImageService** (`services/image_service.py`): abre a imagem, remove o fundo com `rembg`, gera máscara branca sobre preto, redimensiona para 224x224 e normaliza com média/desvio do ImageNet.
 - **PredictionService** (`services/prediction_service.py`): carrega os backbones do `bmnet.pth` (só as features de imagem) e o modelo `ridge-v1` (`services/ridge_model.py`, `models/ridge_v1.npz`), prediz as 14 medidas e só garante mínimo 0.1 e arredondamento para 1 casa. A troca peito/cintura e o override de altura foram removidos.
-- **ImageService** (`services/image_service.py`): EXIF, remoção de fundo (rembg), máscara binária (`alpha > 127`), checagem de confiança da máscara, recorte e tensor (`services/silhouette.py`, cópia exata de `ml/preprocess.py`).
+- **ImageService** (`services/image_service.py`): EXIF, remoção de fundo (rembg), máscara binária (`alpha > 127`), checagem de confiança da máscara, recorte e tensor (`services/silhouette.py`, cópia exata de `ml/preprocess.py`). Roda em thread, uma segmentação por vez.
 
 Existe uma única instância de cada serviço, criada em `routers/measurements.py`. `main.py` a importa e carrega o modelo no startup. O `PredictionService` instancia `BMnet(pretrained=False)`, então o checkpoint é carregado sem baixar pesos ImageNet.
 
@@ -50,7 +49,7 @@ Existe uma única instância de cada serviço, criada em `routers/measurements.p
 | `CORS_ORIGINS` | `http://localhost:8080,http://localhost` | origens permitidas, separadas por vírgula |
 | `MODEL_PATH` | `models/bmnet.pth` | |
 | `DEVICE` | `cuda` se `nvidia-smi` funcionar, senão `cpu` | o `PredictionService` decide o device por conta própria |
-| `IMAGE_SIZE`, `MAX_IMAGE_SIZE` | `(224,224)`, 10 MB | `MAX_IMAGE_SIZE` não é aplicado nas rotas |
+| `IMAGE_SIZE`, `MAX_IMAGE_SIZE` | `(224,224)`, 10 MB | `MAX_IMAGE_SIZE` limita cada foto do upload (413) |
 | `UPLOAD_DIR`, `TEMP_DIR` | `uploads`, `temp` | criados na inicialização |
 
 `core/auth.py` lê `SECRET_KEY`, `ALGORITHM` e a expiração de `settings`.

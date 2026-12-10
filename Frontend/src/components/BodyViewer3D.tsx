@@ -1,134 +1,300 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { RotateCcw, ZoomIn, ZoomOut, Move, User } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  buildMannequin,
+  REQUIRED_FIELDS,
+  ringPoint,
+  triangulate,
+  type Mannequin,
+  type MannequinInput,
+  type Marker,
+} from "@/lib/mannequin";
+import { MEASUREMENTS, type MeasurementData } from "@/lib/measurements";
 
-export const BodyViewer3D = () => {
+const BODY_COLOR = 0xaab4ee;
+const MARKER_COLOR = 0x6b72a8;
+const SELECTED_COLOR = 0xdc2626;
+const VIEWS = { Front: 0, Side: Math.PI / 2, Back: Math.PI } as const;
+
+/** Handles to the live scene, used by the buttons and the selection. */
+interface Scene {
+  markers: Map<string, THREE.Mesh>;
+  look: (angle: number) => void;
+  redraw: () => void;
+}
+
+const markerPoints = (marker: Marker): THREE.Vector3[] =>
+  (marker.kind === "line"
+    ? marker.points
+    : Array.from({ length: 64 }, (_, i) => ringPoint(marker.ring, (i / 64) * 2 * Math.PI, 0.35))
+  ).map((p) => new THREE.Vector3(...p));
+
+/** Markers are thin tubes, because WebGL ignores line widths. */
+const markerGeometry = (marker: Marker): THREE.TubeGeometry => {
+  const points = markerPoints(marker);
+  const curve =
+    marker.kind === "line"
+      ? new THREE.LineCurve3(points[0], points[1])
+      : new THREE.CatmullRomCurve3(points, true);
+  return new THREE.TubeGeometry(curve, 96, 0.4, 8, marker.kind === "ring");
+};
+
+/**
+ * Create the WebGL scene inside `container`.
+ * @returns The scene handles and a function that releases every resource.
+ */
+function mountScene(
+  container: HTMLDivElement,
+  mannequin: Mannequin,
+  onPick: (field: string) => void,
+): Scene & { dispose: () => void } {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x777788, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(100, 200, 200);
+  scene.add(sun);
+
+  const target = new THREE.Vector3(0, mannequin.height / 2, 0);
+  const distance = mannequin.height * 1.75;
+  const camera = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(target);
+  controls.enablePan = false;
+  controls.minDistance = mannequin.height * 0.5;
+  controls.maxDistance = mannequin.height * 3;
+
+  const bodyMaterial = new THREE.MeshStandardMaterial({ color: BODY_COLOR, roughness: 0.85 });
+  const parts = mannequin.tubes.map((tube) => {
+    const { positions, indices } = triangulate(tube);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, bodyMaterial);
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const markers = new Map<string, THREE.Mesh>();
+  for (const marker of mannequin.markers) {
+    const mesh = new THREE.Mesh(
+      markerGeometry(marker),
+      new THREE.MeshBasicMaterial({ color: MARKER_COLOR }),
+    );
+    // Lines only appear when selected; rings are always visible.
+    mesh.visible = marker.kind === "ring";
+    mesh.userData.kind = marker.kind;
+    markers.set(marker.field, mesh);
+    scene.add(mesh);
+  }
+
+  const draw = () => renderer.render(scene, camera);
+  const look = (angle: number) => {
+    camera.position.set(Math.sin(angle) * distance, target.y, Math.cos(angle) * distance);
+    controls.update();
+    draw();
+  };
+  const resize = () => {
+    const { clientWidth: width, clientHeight: height } = container;
+    renderer.setSize(width, height);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    draw();
+  };
+  // The scene is static, so it is drawn only when something changes.
+  controls.addEventListener("change", draw);
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+
+  // A click without dragging selects the nearest measured section.
+  let pressedAt: [number, number] = [0, 0];
+  const raycaster = new THREE.Raycaster();
+  const onDown = (event: PointerEvent) => {
+    pressedAt = [event.clientX, event.clientY];
+  };
+  const onUp = (event: PointerEvent) => {
+    if (Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > 5) return;
+    const box = renderer.domElement.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      ((event.clientX - box.left) / box.width) * 2 - 1,
+      -((event.clientY - box.top) / box.height) * 2 + 1,
+    );
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(parts)[0];
+    if (!hit) return;
+    let best: { field: string; distance: number } | undefined;
+    for (const marker of mannequin.markers) {
+      if (marker.kind !== "ring") continue;
+      const away = hit.point.distanceTo(new THREE.Vector3(...marker.ring.center));
+      // Limb markers exist on the left only; mirror them for the right side.
+      const mirrored = hit.point
+        .clone()
+        .setX(-hit.point.x)
+        .distanceTo(new THREE.Vector3(...marker.ring.center));
+      const nearest = Math.min(away, mirrored);
+      if (!best || nearest < best.distance) best = { field: marker.field, distance: nearest };
+    }
+    if (best) onPick(best.field);
+  };
+  renderer.domElement.addEventListener("pointerdown", onDown);
+  renderer.domElement.addEventListener("pointerup", onUp);
+
+  resize();
+  look(VIEWS.Front);
+
+  const dispose = () => {
+    observer.disconnect();
+    controls.dispose();
+    scene.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        (object.material as THREE.Material).dispose();
+      }
+    });
+    renderer.dispose();
+    renderer.domElement.remove();
+  };
+
+  return { markers, look, redraw: draw, dispose };
+}
+
+/**
+ * Interactive mannequin of one analysis, with each measurement highlighted on
+ * the body when chosen.
+ */
+export const BodyViewer3D = ({ data }: { data: MeasurementData }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<Scene | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [unsupported, setUnsupported] = useState(false);
+
+  const values = useMemo(
+    () => Object.fromEntries(data.items.map((item) => [item.field, item.value])),
+    [data],
+  );
+  const missing = REQUIRED_FIELDS.filter((field) => !(field in values));
+  const mannequin = useMemo(
+    () => (missing.length === 0 ? buildMannequin(values as MannequinInput) : null),
+    [values, missing.length],
+  );
+
+  useEffect(() => {
+    if (!mannequin || !containerRef.current) return;
+    try {
+      const scene = mountScene(containerRef.current, mannequin, setSelected);
+      sceneRef.current = scene;
+      return () => {
+        sceneRef.current = null;
+        scene.dispose();
+      };
+    } catch (error) {
+      console.error(error);
+      setUnsupported(true);
+    }
+  }, [mannequin]);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    for (const [field, mesh] of scene.markers) {
+      const isSelected = field === selected;
+      mesh.visible = isSelected || mesh.userData.kind === "ring";
+      (mesh.material as THREE.MeshBasicMaterial).color.set(
+        isSelected ? SELECTED_COLOR : MARKER_COLOR,
+      );
+    }
+    scene.redraw();
+  }, [selected, mannequin]);
+
+  const chosen = data.items.find((item) => item.field === selected);
+
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center">
-              <User className="mr-2 h-5 w-5" />
-              3D Body Model
-              <Badge className="ml-2 bg-yellow-100 text-yellow-800">Coming Soon</Badge>
-            </CardTitle>
-            <CardDescription>
-              Interactive 3D visualization of your body measurements
-            </CardDescription>
-          </div>
-          <div className="flex space-x-2">
-            <Button variant="outline" size="sm" disabled>
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" disabled>
-              <ZoomIn className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" disabled>
-              <ZoomOut className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" disabled>
-              <Move className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
+        <CardTitle className="flex items-center">
+          <User className="mr-2 h-5 w-5" />
+          3D Body Model
+        </CardTitle>
+        <CardDescription>
+          A mannequin shaped by your measurements. Head, hands, feet and the depth of the body are
+          approximations, so it is not a likeness of you.
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="3d" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="3d">3D Model</TabsTrigger>
-            <TabsTrigger value="front">Front View</TabsTrigger>
-            <TabsTrigger value="side">Side View</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="3d" className="mt-6">
-            <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
-              {/* Placeholder for 3D viewer */}
-              <div className="text-center space-y-4">
-                <div className="w-32 h-32 bg-indigo-100 rounded-full flex items-center justify-center mx-auto">
-                  <User className="h-16 w-16 text-indigo-600" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-700 mb-2">3D Model Coming Soon</h3>
-                  <p className="text-gray-500 text-sm max-w-sm">
-                    Interactive 3D body visualization will be available in the next update. This
-                    will allow you to view and manipulate your body model in real-time.
-                  </p>
-                </div>
-                <div className="flex justify-center space-x-4 pt-4">
-                  <div className="text-center">
-                    <div className="w-3 h-3 bg-indigo-600 rounded-full mx-auto mb-1"></div>
-                    <span className="text-xs text-gray-500">Rotate</span>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-3 h-3 bg-indigo-600 rounded-full mx-auto mb-1"></div>
-                    <span className="text-xs text-gray-500">Zoom</span>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-3 h-3 bg-indigo-600 rounded-full mx-auto mb-1"></div>
-                    <span className="text-xs text-gray-500">Measure</span>
-                  </div>
-                </div>
+        {!mannequin ? (
+          <p className="text-gray-500 text-center py-8">
+            The model needs every measurement. Missing:{" "}
+            {MEASUREMENTS.filter((m) => (missing as string[]).includes(m.field))
+              .map((m) => m.label)
+              .join(", ")}
+            .
+          </p>
+        ) : unsupported ? (
+          <p className="text-gray-500 text-center py-8">This browser cannot display 3D graphics.</p>
+        ) : (
+          <div className="grid lg:grid-cols-[1fr_16rem] gap-6">
+            <div>
+              <div
+                ref={containerRef}
+                role="img"
+                aria-label="3D mannequin; use the list of measurements to highlight each one"
+                className="h-[32rem] rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 touch-none cursor-grab"
+              />
+              <div className="flex flex-wrap items-center gap-2 mt-3">
+                {Object.entries(VIEWS).map(([name, angle]) => (
+                  <Button
+                    key={name}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => sceneRef.current?.look(angle)}
+                  >
+                    {name}
+                  </Button>
+                ))}
+                <span className="text-sm text-gray-500">Drag to rotate, scroll to zoom.</span>
               </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="front" className="mt-6">
-            <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
-              <div className="text-center space-y-4">
-                <div className="w-20 h-32 bg-indigo-200 rounded-lg mx-auto relative">
-                  <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-indigo-400 rounded-full"></div>
-                  <div className="absolute top-8 left-1 w-2 h-8 bg-indigo-400 rounded"></div>
-                  <div className="absolute top-8 right-1 w-2 h-8 bg-indigo-400 rounded"></div>
-                  <div className="absolute bottom-8 left-2 w-2 h-6 bg-indigo-400 rounded"></div>
-                  <div className="absolute bottom-8 right-2 w-2 h-6 bg-indigo-400 rounded"></div>
-                </div>
-                <p className="text-sm text-gray-600">
-                  Front view silhouette with measurement points
+              {mannequin.warnings.map((warning) => (
+                <p key={warning} className="mt-2 text-sm text-amber-700">
+                  {warning}
                 </p>
+              ))}
+            </div>
+            <div>
+              <p className="text-lg font-semibold mb-3" aria-live="polite">
+                {chosen
+                  ? `${chosen.label}: ${chosen.value} ${chosen.unit}`
+                  : "Choose a measurement"}
+              </p>
+              <div className="flex flex-wrap lg:flex-col gap-1">
+                {data.items
+                  .filter((item) => mannequin.markers.some((m) => m.field === item.field))
+                  .map((item) => (
+                    <Button
+                      key={item.field}
+                      variant={item.field === selected ? "default" : "ghost"}
+                      size="sm"
+                      className="justify-between gap-3"
+                      aria-pressed={item.field === selected}
+                      onClick={() => setSelected(item.field)}
+                    >
+                      <span>{item.label}</span>
+                      <span>
+                        {item.value} {item.unit}
+                      </span>
+                    </Button>
+                  ))}
               </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="side" className="mt-6">
-            <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
-              <div className="text-center space-y-4">
-                <div className="w-16 h-32 bg-indigo-200 rounded-lg mx-auto relative">
-                  <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-indigo-400 rounded-full"></div>
-                  <div className="absolute top-8 right-1 w-2 h-8 bg-indigo-400 rounded"></div>
-                  <div className="absolute bottom-8 right-2 w-2 h-6 bg-indigo-400 rounded"></div>
-                </div>
-                <p className="text-sm text-gray-600">
-                  Side view silhouette with measurement points
-                </p>
-              </div>
-            </div>
-          </TabsContent>
-        </Tabs>
-
-        <div className="mt-6 p-4 bg-indigo-50 rounded-lg">
-          <h4 className="font-medium text-indigo-900 mb-2">3D Features (Coming Soon)</h4>
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="flex items-center text-indigo-700">
-              <div className="w-2 h-2 bg-indigo-600 rounded-full mr-2"></div>
-              Real-time rotation
-            </div>
-            <div className="flex items-center text-indigo-700">
-              <div className="w-2 h-2 bg-indigo-600 rounded-full mr-2"></div>
-              Zoom & pan controls
-            </div>
-            <div className="flex items-center text-indigo-700">
-              <div className="w-2 h-2 bg-indigo-600 rounded-full mr-2"></div>
-              Measurement overlays
-            </div>
-            <div className="flex items-center text-indigo-700">
-              <div className="w-2 h-2 bg-indigo-600 rounded-full mr-2"></div>
-              Export 3D model
             </div>
           </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   );

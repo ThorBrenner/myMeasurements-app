@@ -10,6 +10,7 @@ from app.core.auth import (
     hash_password,
     verify_password,
 )
+from app.models import measurements as measurements_model
 from app.models import schemas
 from app.models import user as user_model
 
@@ -48,3 +49,23 @@ def read_users_me(current_user: user_model.User = Depends(get_current_user)):
     return schemas.UserResponse(
         id=current_user.id, email=current_user.email, name=current_user.name
     )
+
+
+@router.delete("/me", status_code=204)
+def delete_account(
+    data: schemas.AccountDelete,
+    db: Session = Depends(get_db),
+    current_user: user_model.User = Depends(get_current_user),
+):
+    """Permanently delete the signed-in user and all of their measurements.
+
+    The password is asked again so that a stolen or forgotten session cannot
+    erase the account. A wrong password returns 403, not 401, because the token
+    itself is valid.
+    """
+    if not verify_password(data.password, current_user.hashed_password):
+        raise HTTPException(status_code=403, detail="Wrong password")
+
+    db.query(measurements_model.BodyMeasurement).filter_by(user_id=current_user.id).delete()
+    db.delete(current_user)
+    db.commit()

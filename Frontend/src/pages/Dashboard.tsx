@@ -1,13 +1,42 @@
+import { lazy, Suspense, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link, useLocation } from "react-router-dom";
-import { User, ArrowLeft, Download, Share } from "lucide-react";
+import { User, Download, Share } from "lucide-react";
 import { MeasurementDisplay } from "@/components/MeasurementDisplay";
-import { BodyViewer3D } from "@/components/BodyViewer3D";
+import { getErrorMessage } from "@/lib/api";
+import type { MeasurementData } from "@/lib/measurements";
+import { shareMeasurements } from "@/lib/shareImage";
+import { downloadSpreadsheet } from "@/lib/spreadsheet";
+
+// Loaded on demand: the 3D library is large and only this page needs it.
+const BodyViewer3D = lazy(() =>
+  import("@/components/BodyViewer3D").then((module) => ({ default: module.BodyViewer3D })),
+);
 
 const Dashboard = () => {
   const { state } = useLocation();
   const measurements = state?.measurements;
+  const [data, setData] = useState<MeasurementData | null>(null);
+  const hasData = !!data && data.items.length > 0;
+
+  const handleShare = async () => {
+    if (!data) return;
+    try {
+      if ((await shareMeasurements(data)) === "downloaded") toast.success("Image downloaded");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  const handleExport = async () => {
+    if (!data) return;
+    try {
+      await downloadSpreadsheet(data);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -50,11 +79,11 @@ const Dashboard = () => {
             <p className="text-gray-600">AI-generated measurements from your uploaded photos</p>
           </div>
           <div className="flex space-x-3">
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleShare} disabled={!hasData}>
               <Share className="mr-2 h-4 w-4" />
               Share
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleExport} disabled={!hasData}>
               <Download className="mr-2 h-4 w-4" />
               Export
             </Button>
@@ -63,67 +92,16 @@ const Dashboard = () => {
 
         {/* Measurements Panel */}
         <div className="mt-12">
-          <MeasurementDisplay measurements={measurements} />
+          <MeasurementDisplay measurements={measurements} onData={setData} />
         </div>
 
-        {/* Additional Information */}
-        <div className="mt-12 grid md:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Analysis Details</CardTitle>
-              <CardDescription>Information about your body analysis</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Analysis Date:</span>
-                  <span className="font-medium">{new Date().toLocaleDateString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Processing Time:</span>
-                  <span className="font-medium">2.3 seconds</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Accuracy Score:</span>
-                  <span className="font-medium text-green-600">94.2%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Model Version:</span>
-                  <span className="font-medium">BodySim v2.1</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Recommendations</CardTitle>
-              <CardDescription>Based on your body measurements</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="p-3 bg-blue-50 rounded-lg">
-                  <h4 className="font-medium text-blue-900 mb-1">Clothing Size</h4>
-                  <p className="text-sm text-blue-700">
-                    Based on your measurements, we recommend size M for most brands.
-                  </p>
-                </div>
-                <div className="p-3 bg-green-50 rounded-lg">
-                  <h4 className="font-medium text-green-900 mb-1">Fitness Tracking</h4>
-                  <p className="text-sm text-green-700">
-                    Your measurements can help track body composition changes over time.
-                  </p>
-                </div>
-                <div className="p-3 bg-purple-50 rounded-lg">
-                  <h4 className="font-medium text-purple-900 mb-1">Health Insights</h4>
-                  <p className="text-sm text-purple-700">
-                    Consider consulting a healthcare professional for personalized advice.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {data && data.items.length > 0 && (
+          <div className="mt-12">
+            <Suspense fallback={<p className="text-center text-gray-600">Loading 3D model...</p>}>
+              <BodyViewer3D data={data} />
+            </Suspense>
+          </div>
+        )}
       </main>
     </div>
   );
