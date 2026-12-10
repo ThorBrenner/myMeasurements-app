@@ -8,6 +8,7 @@ Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho q
   - API: erro 500 genérico; 413 acima de 10 MB por foto; 422 para arquivo que não é imagem ou acima de 64 MP; senha de 8 a 72 bytes; segmentação e inferência fora do event loop; `POST /measurements/` grava todos os campos.
   - Conta: `DELETE /auth/me` com senha e botão em `/profile`; removidos telefone, cidade e data de cadastro fictícios; visitante sem login vai para `/login`.
   - Dashboard: removidos os dados inventados; a data mostrada é a da análise.
+  - "Share" (imagem) e "Export" (`.xlsx`) funcionam no dashboard; imagem e planilha conferidas gerando-as em Node com dados de exemplo, **sem teste no navegador**. O modelo 3D continua no escopo.
   - Privacidade: `/privacy` e os avisos de upload e da página inicial descrevem só o comportamento existente. **Falta** o e-mail de contato.
   - Verificado: 54 testes de backend; Ruff e Black; `tsc`, ESLint (0 erros) e build; teste de fumaça com os pesos e o `rembg` reais (foto em branco 422, silhueta desenhada 200, exclusão de conta 204). **Não verificado:** as telas novas no navegador e o Docker.
 

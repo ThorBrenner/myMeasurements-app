@@ -1,12 +1,38 @@
+import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router-dom";
-import { User, ArrowLeft, Download, Share } from "lucide-react";
+import { User, Download, Share } from "lucide-react";
 import { MeasurementDisplay } from "@/components/MeasurementDisplay";
 import { BodyViewer3D } from "@/components/BodyViewer3D";
+import { getErrorMessage } from "@/lib/api";
+import type { MeasurementData } from "@/lib/measurements";
+import { shareMeasurements } from "@/lib/shareImage";
+import { downloadSpreadsheet } from "@/lib/spreadsheet";
 
 const Dashboard = () => {
   const { state } = useLocation();
   const measurements = state?.measurements;
+  const [data, setData] = useState<MeasurementData | null>(null);
+  const hasData = !!data && data.items.length > 0;
+
+  const handleShare = async () => {
+    if (!data) return;
+    try {
+      if ((await shareMeasurements(data)) === "downloaded") toast.success("Image downloaded");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  const handleExport = async () => {
+    if (!data) return;
+    try {
+      await downloadSpreadsheet(data);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -49,11 +75,11 @@ const Dashboard = () => {
             <p className="text-gray-600">AI-generated measurements from your uploaded photos</p>
           </div>
           <div className="flex space-x-3">
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleShare} disabled={!hasData}>
               <Share className="mr-2 h-4 w-4" />
               Share
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleExport} disabled={!hasData}>
               <Download className="mr-2 h-4 w-4" />
               Export
             </Button>
@@ -62,7 +88,7 @@ const Dashboard = () => {
 
         {/* Measurements Panel */}
         <div className="mt-12">
-          <MeasurementDisplay measurements={measurements} />
+          <MeasurementDisplay measurements={measurements} onData={setData} />
         </div>
       </main>
     </div>

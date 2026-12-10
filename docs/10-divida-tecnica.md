@@ -55,8 +55,8 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | 27 | Migration `0001` e `docker-compose.yml` não testados em PostgreSQL/Docker | Rodar `docker compose up --build` e `alembic stamp head` no banco existente |
 | 28 | `Backend/Dockerfile` usava Python 3.9, mas o código foi desenvolvido em 3.10 | Atualizado para 3.10 |
 | 29 | Sem `.dockerignore` em `Backend/` e `Frontend/` (o da raiz não vale para esses contextos): `.env` ia para a imagem | **Resolvido (Fase 0)** |
-| 30 | `BodyViewer3D` e textos sem i18n | Fase 4 |
-| 31 | **Resolvido.** O dashboard mostrava tempo, "acurácia", versão de modelo e tamanho de roupa inventados. Restam os botões "Share" e "Export", sem função | `Frontend/src/pages/Dashboard.tsx` |
+| 30 | **A desenvolver.** `BodyViewer3D` é um marcador: falta o modelo 3D coerente com as medidas. Textos sem i18n | Fase 4 |
+| 31 | **Resolvido.** O dashboard mostrava tempo, "acurácia", versão de modelo e tamanho de roupa inventados. Os botões "Share" e "Export" passaram a funcionar | `Frontend/src/pages/Dashboard.tsx` |
 | 32 | **P0.** Sem limite de requisições (login e upload) | backend ou proxy |
 | 33 | A landing page promete modelo 3D e medidas precisas, sem validação com fotos reais | `Frontend/src/pages/Index.tsx` |
 | 34 | Sem `.gitattributes`: com `core.autocrlf=true` no Windows, `prettier --check` local acusa arquivos não alterados | raiz do repositório |

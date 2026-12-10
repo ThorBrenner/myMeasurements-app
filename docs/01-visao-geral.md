@@ -15,6 +15,8 @@ Aplicação web que estima **medidas corporais** a partir de duas fotos do usuá
 
 ## Objetivos
 
+Também faz parte do escopo um **modelo 3D do corpo** coerente com as medidas calculadas. Hoje o `BodyViewer3D` é só um marcador visual.
+
 1. Melhorar a precisão das medidas (ajuste fino do modelo, pré-processamento consistente com o treino).
 2. Publicar como site seguro, respeitando a LGPD.
 3. Manter o projeto documentado e versionado conforme [13-versionamento-documentacao.md](13-versionamento-documentacao.md).
@@ -25,7 +27,6 @@ Detalhes das fases em [11-roadmap.md](11-roadmap.md).
 
 - Aplicativo mobile nativo.
 - Uso médico ou clínico. As medidas são **estimativas**.
-- Visualização 3D real do corpo. O componente `BodyViewer3D` não usa biblioteca 3D (não há dependência como `three`).
 
 ## Glossário
 

@@ -30,6 +30,7 @@ O proxy `/api` e o host de HMR que apontavam para uma VM temporária (`manusvm.c
 ## Componentes principais
 
 - `PhotoUploadForm`: coleta gênero, idade, altura, peso e as duas fotos; valida no cliente; envia para `/measurements/upload-photos`.
+- `/dashboard`: "Share" gera um PNG (`lib/shareImage.ts`) e abre o compartilhamento do sistema, ou baixa o arquivo; "Export" baixa um `.xlsx` (`lib/spreadsheet.ts`, biblioteca `write-excel-file`, carregada sob demanda). Os dois ficam desabilitados sem dados e rodam só no navegador. A lista de medidas e rótulos fica em `lib/measurements.ts`.
 - `DeleteAccountDialog`: em `/profile`; pede a senha e chama `DELETE /auth/me`.
 - `MeasurementDisplay`: mostra as medidas de uma análise.
 - `MeasurementHistory`: lista e compara medições ao longo do tempo.
