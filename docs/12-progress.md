@@ -4,6 +4,7 @@ Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho q
 
 ## Estado atual
 
+- **2026-12-10 (CI):** o job de backend falhava com `No module named 'app'` ao rodar `pytest` (as verificações locais usavam `python -m pytest`, que esconde o problema). Corrigido com `pythonpath` no `pyproject.toml`; reproduzido e conferido num clone limpo (53 passaram, 1 pulado por falta do `ridge_v1.npz`). PRs #15 e #16 já estão na `main`.
 - **2026-12-10 (branch `fix/privacy-and-hardening`, commits locais, sem push):** a Fase 0 e o `ridge-v1` entraram na `main` (PR #15).
   - API: erro 500 genérico; 413 acima de 10 MB por foto; 422 para arquivo que não é imagem ou acima de 64 MP; senha de 8 a 72 bytes; segmentação e inferência fora do event loop; `POST /measurements/` grava todos os campos.
   - Conta: `DELETE /auth/me` com senha e botão em `/profile`; removidos telefone, cidade e data de cadastro fictícios; visitante sem login vai para `/login`.
