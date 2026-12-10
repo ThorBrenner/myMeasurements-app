@@ -19,8 +19,16 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app.core import auth as core_auth  # noqa: E402
+from app.core.rate_limit import ALL_LIMITERS  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.database import Base  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    """Start every test with empty request counters."""
+    for limiter in ALL_LIMITERS:
+        limiter.reset()
 
 
 @pytest.fixture()

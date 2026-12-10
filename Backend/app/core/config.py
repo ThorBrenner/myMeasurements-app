@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed browser origins (CORS).
     CORS_ORIGINS: str = "http://localhost:8080,http://localhost"
 
+    # Request limits per address or user (see app/core/rate_limit.py).
+    RATE_LIMIT_ENABLED: bool = True
+
     # Directories
     UPLOAD_DIR: str = "uploads"
     TEMP_DIR: str = "temp"

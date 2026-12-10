@@ -10,6 +10,7 @@ from app.core.auth import (
     hash_password,
     verify_password,
 )
+from app.core.rate_limit import limit_delete_account, limit_login, limit_register
 from app.models import measurements as measurements_model
 from app.models import schemas
 from app.models import user as user_model
@@ -17,7 +18,9 @@ from app.models import user as user_model
 router = APIRouter(prefix="/auth")
 
 
-@router.post("/register", response_model=schemas.UserResponse)
+@router.post(
+    "/register", response_model=schemas.UserResponse, dependencies=[Depends(limit_register)]
+)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     if db.query(user_model.User).filter_by(email=user.email).first():
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -34,7 +37,7 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     return schemas.UserResponse(id=new_user.id, email=new_user.email, name=new_user.name)
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(limit_login)])
 def login(data: schemas.UserLogin, db: Session = Depends(get_db)):
     user = db.query(user_model.User).filter_by(email=data.email).first()
     if not user or not verify_password(data.password, user.hashed_password):
@@ -51,7 +54,7 @@ def read_users_me(current_user: user_model.User = Depends(get_current_user)):
     )
 
 
-@router.delete("/me", status_code=204)
+@router.delete("/me", status_code=204, dependencies=[Depends(limit_delete_account)])
 def delete_account(
     data: schemas.AccountDelete,
     db: Session = Depends(get_db),

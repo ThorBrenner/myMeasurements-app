@@ -39,7 +39,7 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 - Exportar para ONNX e servir em CPU.
 - [x] Inferência fora do event loop; um único serviço compartilhado.
 - [x] Limites de upload e mensagens de erro seguras.
-- [ ] Rate limit.
+- [x] Rate limit (em memória, um servidor).
 
 ## Fase 4: produto e publicação
 

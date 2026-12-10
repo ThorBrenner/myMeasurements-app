@@ -11,6 +11,19 @@ Base local: `http://localhost:8001`. Documentação interativa gerada pelo FastA
 | GET | `/auth/me` | | `{id, email, name}` (protegida). Token inválido ou usuário inexistente: 401 |
 | DELETE | `/auth/me` | JSON `{password}` | 204. Apaga a conta e todas as medidas do usuário (protegida). Senha errada: 403 |
 
+### Limites de requisições
+
+Contadores em memória (um único servidor), com janela deslizante. Ao estourar: **429** com `Retry-After`.
+
+| Rota | Limite | Chave |
+|---|---|---|
+| `POST /auth/login` | 10 por minuto | endereço IP |
+| `POST /auth/register` | 10 por hora | endereço IP |
+| `POST /measurements/upload-photos` | 20 por hora | usuário |
+| `DELETE /auth/me` | 5 por minuto | usuário |
+
+O IP é o da conexão; `X-Forwarded-For` é ignorado porque o cliente pode forjá-lo. Atrás de um proxy (ou do NAT do Docker Desktop) todos aparecem com o mesmo IP: configurar o proxy antes de publicar. `RATE_LIMIT_ENABLED=false` desliga os limites.
+
 ## Medidas (todas protegidas)
 
 | Método | Rota | Descrição |

@@ -57,7 +57,7 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | 29 | Sem `.dockerignore` em `Backend/` e `Frontend/` (o da raiz não vale para esses contextos): `.env` ia para a imagem | **Resolvido (Fase 0)** |
 | 30 | **Parcial.** Há um manequim 3D coerente com as medidas, ainda não testado em navegador. Não é uma réplica do corpo; as proporções não medidas são fixas. Textos sem i18n | `lib/mannequin.ts`, Fase 4 |
 | 31 | **Resolvido.** O dashboard mostrava tempo, "acurácia", versão de modelo e tamanho de roupa inventados. Os botões "Share" e "Export" passaram a funcionar | `Frontend/src/pages/Dashboard.tsx` |
-| 32 | **P0.** Sem limite de requisições (login e upload) | backend ou proxy |
+| 32 | **Resolvido** para um servidor. Limite em memória; várias instâncias ou proxy exigem armazenamento compartilhado e o IP real | `core/rate_limit.py` |
 | 33 | A landing page promete medidas precisas, sem validação com fotos reais | `Frontend/src/pages/Index.tsx` |
 | 34 | Sem `.gitattributes`: com `core.autocrlf=true` no Windows, `prettier --check` local acusa arquivos não alterados | raiz do repositório |
 
