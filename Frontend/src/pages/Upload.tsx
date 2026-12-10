@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link, useLocation } from "react-router-dom";
-import { User, Upload as UploadIcon, Camera, ArrowLeft, AlertCircle } from "lucide-react";
+import { User } from "lucide-react";
 import { PhotoUploadForm } from "@/components/PhotoUploadForm";
 import { useAuth } from "@/components/AuthContext";
 
@@ -67,68 +67,6 @@ const Upload = () => {
         {/* Upload Form */}
         <div className="mb-8">
           <PhotoUploadForm />
-        </div>
-
-        <div className="text-center mb-12">
-          <UploadIcon className="h-16 w-16 text-indigo-600 mx-auto mb-4" />
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Upload Your Photos</h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Upload front and side photos of your body to get accurate measurements using our AI
-            technology.
-          </p>
-        </div>
-
-        {/* Instructions */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Camera className="mr-2 h-5 w-5" />
-              Photo Guidelines
-            </CardTitle>
-            <CardDescription>
-              Follow these guidelines for the most accurate measurements
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h4 className="font-semibold mb-2">✅ Do:</h4>
-                <ul className="text-sm text-gray-600 space-y-1">
-                  <li>• Wear form-fitting clothes</li>
-                  <li>• Stand in good lighting</li>
-                  <li>• Keep arms slightly away from body</li>
-                  <li>• Stand against a plain background</li>
-                  <li>• Include full body in frame</li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-semibold mb-2">❌ Don't:</h4>
-                <ul className="text-sm text-gray-600 space-y-1">
-                  <li>• Wear loose or baggy clothing</li>
-                  <li>• Take photos in dim lighting</li>
-                  <li>• Pose or bend body parts</li>
-                  <li>• Use busy backgrounds</li>
-                  <li>• Cut off any body parts</li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Privacy Notice */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8">
-          <div className="flex items-start">
-            <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
-            <div>
-              <h4 className="font-medium text-blue-900 mb-1">Privacy</h4>
-              <p className="text-sm text-blue-700">
-                Your photos are sent to our server to estimate the measurements and are not saved.
-                <Link to="/privacy" className="underline font-medium ml-1">
-                  Read our privacy policy
-                </Link>
-              </p>
-            </div>
-          </div>
         </div>
       </main>
     </div>

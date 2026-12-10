@@ -17,13 +17,13 @@
 
 ## Estado e autenticação
 
-- `AuthContext` (`src/components/AuthContext.tsx`) expõe `user`, `isAuthenticated`, `login`, `register`, `logout`, `deleteAccount`, `isLoading`.
+- `AuthContext` (`src/components/AuthContext.tsx`) expõe `user`, `isAuthenticated`, `login`, `register`, `logout`, `deleteAccount`, `grantPhotoConsent`, `withdrawPhotoConsent`, `isLoading`.
 - Token e usuário ficam em `localStorage` (`token`, `user`).
 - `@tanstack/react-query` está configurado, mas as chamadas usam `fetch` direto em `useEffect`.
 
 ## Chamadas à API
 
-A base da API vem de `src/lib/api.ts` (`API_URL`, lida de `VITE_API_URL` em tempo de build; padrão `http://localhost:8001`). Usada em `AuthContext.tsx`, `PhotoUploadForm.tsx`, `MeasurementDisplay.tsx`, `MeasurementHistory.tsx` e `Profile.tsx`. O mesmo arquivo tem `getErrorMessage` para tratar erros `unknown`. Modelo de variáveis em `Frontend/.env.example`.
+Todas passam por `apiRequest` em `src/lib/api.ts`: base `VITE_API_URL` (padrão `http://localhost:8001`), token, erros (`ApiError`, com a mensagem da API) e encerramento da sessão quando o token deixa de ser aceito (401). Modelo de variáveis em `Frontend/.env.example`.
 
 O proxy `/api` e o host de HMR que apontavam para uma VM temporária (`manusvm.computer`) foram removidos do `vite.config.ts`.
 
@@ -31,6 +31,7 @@ O proxy `/api` e o host de HMR que apontavam para uma VM temporária (`manusvm.c
 
 - `PhotoUploadForm`: coleta gênero, idade, altura, peso e as duas fotos; valida no cliente; envia para `/measurements/upload-photos`.
 - `/dashboard`: "Share" gera um PNG (`lib/shareImage.ts`) e abre o compartilhamento do sistema, ou baixa o arquivo; "Export" baixa um `.xlsx` (`lib/spreadsheet.ts`, biblioteca `write-excel-file`, carregada sob demanda). Os dois ficam desabilitados sem dados e rodam só no navegador. A lista de medidas e rótulos fica em `lib/measurements.ts`.
+- `PhotoGuide` e `PhotoPreview`: orientação de captura (baseada na seção 4 do [doc 15](15-protocolo-validacao-fotos-reais.md)) e miniatura das fotos. O consentimento (`lib/consent.ts`) aparece no formulário até ser aceito.
 - `DeleteAccountDialog`: em `/profile`; pede a senha e chama `DELETE /auth/me`.
 - `MeasurementDisplay`: mostra as medidas de uma análise.
 - `MeasurementHistory`: lista e compara medições ao longo do tempo.

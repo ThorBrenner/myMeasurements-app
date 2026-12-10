@@ -1,4 +1,4 @@
-import { API_URL } from "@/lib/api";
+import { apiRequest } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Ruler, Scale } from "lucide-react";
@@ -57,19 +57,7 @@ export const MeasurementDisplay = ({
 
   const fetchLatestMeasurement = async () => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) throw new Error("No token found");
-
-      const response = await fetch(`${API_URL}/measurements/`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) throw new Error("Failed to fetch measurements");
-
-      const rows: RawMeasurement[] = await response.json();
+      const rows = await apiRequest<RawMeasurement[]>("/measurements/");
       if (rows.length === 0) return;
       const latest = rows.reduce((a, b) =>
         parseApiDate(a.timestamp) > parseApiDate(b.timestamp) ? a : b,
