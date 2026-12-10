@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,11 +7,10 @@ import { PhotoUploadForm } from "@/components/PhotoUploadForm";
 import { useAuth } from "@/components/AuthContext";
 
 const Upload = () => {
-
   const { state } = useLocation();
   const measurements = state?.measurements;
   const { user, isAuthenticated } = useAuth();
-  
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
@@ -20,16 +18,16 @@ const Upload = () => {
           <CardHeader className="text-center">
             <CardTitle>Authentication Required</CardTitle>
             <CardDescription>Please log in to view your history</CardDescription>
-            </CardHeader>
-            <CardContent className="text-center">
-              <Link to="/login">
-                <Button>Go to Login</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
-      );
-    }
+          </CardHeader>
+          <CardContent className="text-center">
+            <Link to="/login">
+              <Button>Go to Login</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -42,23 +40,30 @@ const Upload = () => {
               <h1 className="text-2xl font-bold text-gray-900">BodySim AI</h1>
             </div>
             <div className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Home</Link>
-              <Link to="/upload" className="text-indigo-600 font-medium">Upload</Link>
-              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">History</Link>
-              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">Privacy</Link>
+              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Home
+              </Link>
+              <Link to="/upload" className="text-indigo-600 font-medium">
+                Upload
+              </Link>
+              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                History
+              </Link>
+              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Privacy
+              </Link>
             </div>
             <Link to="/profile">
-                <Button className="bg-indigo-600 hover:bg-indigo-700">
-                  <User className="mr-2 h-4 w-4" />
-                  My Profile
-                </Button>
-              </Link>
+              <Button className="bg-indigo-600 hover:bg-indigo-700">
+                <User className="mr-2 h-4 w-4" />
+                My Profile
+              </Button>
+            </Link>
           </div>
         </nav>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-
         {/* Upload Form */}
         <div className="mb-8">
           <PhotoUploadForm />
@@ -68,7 +73,8 @@ const Upload = () => {
           <UploadIcon className="h-16 w-16 text-indigo-600 mx-auto mb-4" />
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Upload Your Photos</h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Upload front and side photos of your body to get accurate measurements using our AI technology.
+            Upload front and side photos of your body to get accurate measurements using our AI
+            technology.
           </p>
         </div>
 
@@ -116,14 +122,15 @@ const Upload = () => {
             <div>
               <h4 className="font-medium text-blue-900 mb-1">Privacy & Security</h4>
               <p className="text-sm text-blue-700">
-                Your photos are processed locally and securely. We don't store your images permanently, 
-                and all data is encrypted during processing. 
-                <Link to="/privacy" className="underline font-medium ml-1">Read our privacy policy</Link>
+                Your photos are processed locally and securely. We don't store your images
+                permanently, and all data is encrypted during processing.
+                <Link to="/privacy" className="underline font-medium ml-1">
+                  Read our privacy policy
+                </Link>
               </p>
             </div>
           </div>
         </div>
-
       </main>
     </div>
   );

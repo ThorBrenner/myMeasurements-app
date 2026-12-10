@@ -1,3 +1,4 @@
+import { API_URL } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Ruler, Scale } from "lucide-react";
@@ -18,7 +19,7 @@ const orderedMeasurements = [
   "shoulder-to-crotch",
   "thigh",
   "waist",
-  "wrist"
+  "wrist",
 ];
 
 const allowedMeasurements = [...orderedMeasurements];
@@ -39,7 +40,7 @@ const labelMap: Record<string, string> = {
   ankle: "Ankle",
   forearm: "Forearm",
   "shoulder-to-crotch": "Shoulder to Crotch",
-  weight: "Weight"
+  weight: "Weight",
 };
 
 const keyToFieldMap: Record<string, string> = {
@@ -57,7 +58,7 @@ const keyToFieldMap: Record<string, string> = {
   "shoulder-breadth": "shoulder_breadth_cm",
   "shoulder-to-crotch": "shoulder_to_crotch_cm",
   wrist: "wrist_cm",
-  weight: "weight_kg"
+  weight: "weight_kg",
 };
 
 const getMeasurementColor = (index: number): string => {
@@ -75,13 +76,16 @@ const getMeasurementColor = (index: number): string => {
     "bg-emerald-50 text-emerald-900",
     "bg-violet-50 text-violet-900",
     "bg-rose-50 text-rose-900",
-    "bg-amber-50 text-amber-900"
+    "bg-amber-50 text-amber-900",
   ];
   return colors[index % colors.length];
 };
 
+/** A measurement row as returned by the API (numeric fields may be null). */
+type RawMeasurement = { timestamp: string } & Record<string, string | number | null>;
+
 export const MeasurementDisplay = ({
-  measurements: propMeasurements
+  measurements: propMeasurements,
 }: {
   measurements?: Record<string, number>;
 }) => {
@@ -91,12 +95,12 @@ export const MeasurementDisplay = ({
   useEffect(() => {
     if (propMeasurements) {
       const converted = Object.fromEntries(
-        Object.entries(keyToFieldMap).map(([key, field]) => [key, propMeasurements[field]])
+        Object.entries(keyToFieldMap).map(([key, field]) => [key, propMeasurements[field]]),
       );
       const filtered = Object.fromEntries(
         Object.entries(converted).filter(
-          ([k, v]) => allowedMeasurements.includes(k) && typeof v === "number"
-        )
+          ([k, v]) => allowedMeasurements.includes(k) && typeof v === "number",
+        ),
       ) as Record<string, number>;
       setMeasurements(filtered);
       setIsLoading(false);
@@ -110,27 +114,25 @@ export const MeasurementDisplay = ({
       const token = localStorage.getItem("token");
       if (!token) throw new Error("No token found");
 
-      const response = await fetch("http://localhost:8000/measurements/", {
+      const response = await fetch(`${API_URL}/measurements/`, {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
 
       if (!response.ok) throw new Error("Failed to fetch measurements");
 
-      const data = await response.json();
-      const latest = data.reduce((a: any, b: any) =>
-        new Date(a.timestamp) > new Date(b.timestamp) ? a : b
-      );
+      const data: RawMeasurement[] = await response.json();
+      const latest = data.reduce((a, b) => (new Date(a.timestamp) > new Date(b.timestamp) ? a : b));
 
       const converted = Object.fromEntries(
-        Object.entries(keyToFieldMap).map(([key, field]) => [key, latest[field]])
+        Object.entries(keyToFieldMap).map(([key, field]) => [key, latest[field]]),
       );
       const filtered = Object.fromEntries(
         Object.entries(converted).filter(
-          ([k, v]) => allowedMeasurements.includes(k) && typeof v === "number"
-        )
+          ([k, v]) => allowedMeasurements.includes(k) && typeof v === "number",
+        ),
       ) as Record<string, number>;
 
       setMeasurements(filtered);

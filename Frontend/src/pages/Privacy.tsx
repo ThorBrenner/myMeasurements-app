@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
@@ -16,17 +15,25 @@ const Privacy = () => {
               <h1 className="text-2xl font-bold text-gray-900">BodySim AI</h1>
             </div>
             <div className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Home</Link>
-              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">Upload</Link>
-              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">History</Link>
-              <Link to="/privacy" className="text-indigo-600 font-medium">Privacy</Link>
+              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Home
+              </Link>
+              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Upload
+              </Link>
+              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                History
+              </Link>
+              <Link to="/privacy" className="text-indigo-600 font-medium">
+                Privacy
+              </Link>
             </div>
             <Link to="/profile">
-                <Button className="bg-indigo-600 hover:bg-indigo-700">
-                  <User className="mr-2 h-4 w-4" />
-                  My Profile
-                </Button>
-              </Link>
+              <Button className="bg-indigo-600 hover:bg-indigo-700">
+                <User className="mr-2 h-4 w-4" />
+                My Profile
+              </Button>
+            </Link>
           </div>
         </nav>
       </header>
@@ -36,7 +43,8 @@ const Privacy = () => {
           <Shield className="h-16 w-16 text-indigo-600 mx-auto mb-4" />
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Privacy & Data Protection</h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Your privacy is our top priority. Learn how we protect your personal data and body images.
+            Your privacy is our top priority. Learn how we protect your personal data and body
+            images.
           </p>
         </div>
 
@@ -168,8 +176,8 @@ const Privacy = () => {
                 <div className="p-4 bg-gray-50 rounded-lg">
                   <h4 className="font-semibold mb-2">Your Rights:</h4>
                   <p className="text-gray-600 text-sm">
-                    You can request immediate deletion of all your data at any time. 
-                    Contact us at privacy@bodysim.ai or use the delete button in your dashboard.
+                    You can request immediate deletion of all your data at any time. Contact us at
+                    privacy@bodysim.ai or use the delete button in your dashboard.
                   </p>
                 </div>
               </div>
@@ -207,8 +215,8 @@ const Privacy = () => {
 
         <div className="text-center mt-12">
           <p className="text-gray-500 text-sm">
-            Last updated: {new Date().toLocaleDateString()} | 
-            This privacy policy is based on best practices and may be updated as our service evolves.
+            Last updated: {new Date().toLocaleDateString()} | This privacy policy is based on best
+            practices and may be updated as our service evolves.
           </p>
         </div>
       </main>

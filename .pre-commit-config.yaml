@@ -1,0 +1,33 @@
+# Install once with: pip install pre-commit && pre-commit install
+# See docs/13-versionamento-documentacao.md, section 8.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1024"] # model weights and datasets must not enter git
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+        exclude: ^Frontend/tsconfig.*\.json$
+
+  - repo: https://github.com/psf/black
+    rev: 26.10.1
+    hooks:
+      - id: black
+        files: ^Backend/
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff
+        files: ^Backend/
+
+  - repo: local
+    hooks:
+      - id: prettier-frontend
+        name: prettier (Frontend)
+        entry: scripts/prettier-precommit.sh
+        language: system
+        files: ^Frontend/src/(?!components/ui/).*\.(ts|tsx|css|json)$

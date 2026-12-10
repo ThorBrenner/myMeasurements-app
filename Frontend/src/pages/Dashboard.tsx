@@ -20,17 +20,25 @@ const Dashboard = () => {
               <h1 className="text-2xl font-bold text-gray-900">BodySim AI</h1>
             </div>
             <div className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Home</Link>
-              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">Upload</Link>
-              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">History</Link>
-              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">Privacy</Link>
+              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Home
+              </Link>
+              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Upload
+              </Link>
+              <Link to="/history" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                History
+              </Link>
+              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Privacy
+              </Link>
             </div>
             <Link to="/profile">
-                <Button className="bg-indigo-600 hover:bg-indigo-700">
-                  <User className="mr-2 h-4 w-4" />
-                  My Profile
-                </Button>
-              </Link>
+              <Button className="bg-indigo-600 hover:bg-indigo-700">
+                <User className="mr-2 h-4 w-4" />
+                My Profile
+              </Button>
+            </Link>
           </div>
         </nav>
       </header>
@@ -55,7 +63,7 @@ const Dashboard = () => {
 
         {/* Measurements Panel */}
         <div className="mt-12">
-            <MeasurementDisplay measurements={measurements} />
+          <MeasurementDisplay measurements={measurements} />
         </div>
 
         {/* Additional Information */}
@@ -96,15 +104,21 @@ const Dashboard = () => {
               <div className="space-y-3">
                 <div className="p-3 bg-blue-50 rounded-lg">
                   <h4 className="font-medium text-blue-900 mb-1">Clothing Size</h4>
-                  <p className="text-sm text-blue-700">Based on your measurements, we recommend size M for most brands.</p>
+                  <p className="text-sm text-blue-700">
+                    Based on your measurements, we recommend size M for most brands.
+                  </p>
                 </div>
                 <div className="p-3 bg-green-50 rounded-lg">
                   <h4 className="font-medium text-green-900 mb-1">Fitness Tracking</h4>
-                  <p className="text-sm text-green-700">Your measurements can help track body composition changes over time.</p>
+                  <p className="text-sm text-green-700">
+                    Your measurements can help track body composition changes over time.
+                  </p>
                 </div>
                 <div className="p-3 bg-purple-50 rounded-lg">
                   <h4 className="font-medium text-purple-900 mb-1">Health Insights</h4>
-                  <p className="text-sm text-purple-700">Consider consulting a healthcare professional for personalized advice.</p>
+                  <p className="text-sm text-purple-700">
+                    Consider consulting a healthcare professional for personalized advice.
+                  </p>
                 </div>
               </div>
             </CardContent>

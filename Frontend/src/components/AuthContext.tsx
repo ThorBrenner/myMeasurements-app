@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { API_URL } from "@/lib/api";
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface User {
   id: string;
@@ -28,10 +29,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const isAuthenticated = !!user;
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     if (token) {
-      console.log("Calling /auth/me with token:", token);
-      fetch("http://localhost:8000/auth/me", {
+      fetch(`${API_URL}/auth/me`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -39,12 +39,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         signal: AbortSignal.timeout(5000),
       })
         .then((res) => {
-          console.log("/auth/me response status:", res.status);
           if (!res.ok) throw new Error("Failed to fetch user data");
           return res.json();
         })
         .then((data) => {
-          console.log("User data received:", data);
           setUser(data);
           localStorage.setItem("user", JSON.stringify(data));
         })
@@ -63,29 +61,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string): Promise<boolean> => {
     setIsLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/auth/login", {
-        method: 'POST',
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ email, password }),
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(5000),
       });
-
-      console.log('Login response:', res); 
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
-        console.error('Login failed:', errorData);
-        throw new Error(errorData.message || 'Invalid credentials');
+        console.error("Login failed:", errorData);
+        throw new Error(errorData.message || "Invalid credentials");
       }
 
       const data = await res.json();
-      console.log("Login success:", data); 
       localStorage.setItem("token", data.access_token);
 
       // Fetch user data immediately after login
-      const userRes = await fetch("http://localhost:8000/auth/me", {
+      const userRes = await fetch(`${API_URL}/auth/me`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${data.access_token}`,
@@ -96,13 +91,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (!userRes.ok) throw new Error("Failed to fetch user profile");
 
       const userData = await userRes.json();
-      console.log("User from login fetch /me:", userData);
       setUser(userData);
       localStorage.setItem("user", JSON.stringify(userData));
 
       return true;
     } catch (err) {
-      console.error('Login error:', err);
+      console.error("Login error:", err);
       return false;
     } finally {
       setIsLoading(false);
@@ -112,17 +106,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (email: string, password: string, name: string): Promise<boolean> => {
     setIsLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/auth/register", {
-        method: 'POST',
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ email, password, name }),
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(5000),
       });
 
       if (!res.ok) {
-        throw new Error('Registration failed');
+        throw new Error("Registration failed");
       }
 
       const success = await login(email, password);
@@ -137,8 +131,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
   };
 
   const value = {
@@ -156,7 +150,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };

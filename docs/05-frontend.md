@@ -1,0 +1,47 @@
+# Frontend
+
+`Frontend/`: React 18 + TypeScript + Vite (plugin SWC), Tailwind CSS, componentes shadcn/ui (Radix), `react-router-dom`, `sonner` para toasts. O projeto nasceu de um template Lovable (`lovable-tagger` no Vite).
+
+## Rotas (`src/App.tsx`)
+
+| Rota | Página | Função |
+|---|---|---|
+| `/` | `Index` | Landing page |
+| `/login`, `/register` | `Login`, `Register` | Autenticação |
+| `/upload` | `Upload` | Formulário de fotos (`PhotoUploadForm`) |
+| `/dashboard` | `Dashboard` | Resultado da última análise (recebe `measurement` via `location.state`) |
+| `/history` | `History` | Histórico (`MeasurementHistory`) |
+| `/profile` | `Profile` | Dados e resumo do usuário |
+| `/privacy` | `Privacy` | Política de privacidade |
+| `*` | `NotFound` | 404 |
+
+## Estado e autenticação
+
+- `AuthContext` (`src/components/AuthContext.tsx`) expõe `user`, `isAuthenticated`, `login`, `register`, `logout`, `isLoading`.
+- Token e usuário ficam em `localStorage` (`token`, `user`).
+- `@tanstack/react-query` está configurado, mas as chamadas usam `fetch` direto em `useEffect`.
+
+## Chamadas à API
+
+A base da API vem de `src/lib/api.ts` (`API_URL`, lida de `VITE_API_URL` em tempo de build; padrão `http://localhost:8001`). Usada em `AuthContext.tsx`, `PhotoUploadForm.tsx`, `MeasurementDisplay.tsx`, `MeasurementHistory.tsx` e `Profile.tsx`. O mesmo arquivo tem `getErrorMessage` para tratar erros `unknown`. Modelo de variáveis em `Frontend/.env.example`.
+
+O proxy `/api` e o host de HMR que apontavam para uma VM temporária (`manusvm.computer`) foram removidos do `vite.config.ts`.
+
+## Componentes principais
+
+- `PhotoUploadForm`: coleta gênero, idade, altura, peso e as duas fotos; valida no cliente; envia para `/measurements/upload-photos`.
+- `MeasurementDisplay`: mostra as medidas de uma análise.
+- `MeasurementHistory`: lista e compara medições ao longo do tempo.
+- `BodyViewer3D`: visual do corpo com abas e botões de zoom/rotação. Não usa biblioteca 3D, então aparenta ser ilustrativo (não verificado em detalhe).
+- `components/ui/*`: componentes shadcn/ui gerados; não editar à mão sem necessidade.
+
+## Desenvolvimento
+
+Porta de dev: **8080** (`strictPort`). Scripts: `dev`, `build`, `lint`, `preview`, `format`, `format:check` (Prettier; ignora `src/components/ui`). O ESLint inclui `eslint-plugin-tsdoc` (aviso de sintaxe TSDoc). O README fala em Bun (`bun.lockb`), mas o `Dockerfile` usa npm e `package-lock.json`.
+
+## Pontos de atenção
+
+- Os `console.log` de depuração de `AuthContext` (que imprimiam o token JWT e dados do usuário) foram removidos.
+- Lint: 0 erros e 8 avisos `react-refresh` em componentes gerados do shadcn. `npm ci` mostra aviso de engine com Node 18; usar Node 20, como o Dockerfile e o CI.
+- O Prettier ainda não foi aplicado ao código existente (32 arquivos fora do padrão): ver [12-progress.md](12-progress.md).
+- Textos da interface misturam inglês (formulário) e português. Definir i18n (PT-BR/EN) ao publicar.

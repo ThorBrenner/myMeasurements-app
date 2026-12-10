@@ -1,0 +1,34 @@
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+extend-exclude = '''
+/(
+  alembic/versions
+  | \.venv
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["alembic/versions", ".venv", "*.ipynb"]
+
+[tool.ruff.lint]
+# E/F: pycodestyle and pyflakes. I: import sorting. D: pydocstyle (NumPy convention).
+select = ["E", "F", "I", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests and Alembic boilerplate do not need docstrings.
+"tests/*" = ["D"]
+"alembic/env.py" = ["D"]
+# Legacy modules written before the documentation standard. Remove entries here
+# as each file gains NumPy docstrings (tracked in docs/10-divida-tecnica.md).
+"app/**/*.py" = ["D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107", "D200", "D202", "D205", "D212", "D400", "D415", "D401", "D403", "D413"]
+"run_server.py" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

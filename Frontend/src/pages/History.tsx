@@ -41,17 +41,25 @@ const History = () => {
               <h1 className="text-2xl font-bold text-gray-900">BodySim AI</h1>
             </div>
             <div className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Home</Link>
-              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">Upload</Link>
-              <Link to="/history" className="text-indigo-600 font-medium">History</Link>
-              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">Privacy</Link>
+              <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Home
+              </Link>
+              <Link to="/upload" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Upload
+              </Link>
+              <Link to="/history" className="text-indigo-600 font-medium">
+                History
+              </Link>
+              <Link to="/privacy" className="text-gray-700 hover:text-indigo-600 transition-colors">
+                Privacy
+              </Link>
             </div>
             <Link to="/profile">
-                <Button className="bg-indigo-600 hover:bg-indigo-700">
-                  <User className="mr-2 h-4 w-4" />
-                  My Profile
-                </Button>
-              </Link>
+              <Button className="bg-indigo-600 hover:bg-indigo-700">
+                <User className="mr-2 h-4 w-4" />
+                My Profile
+              </Button>
+            </Link>
           </div>
         </nav>
       </header>
@@ -78,10 +86,9 @@ const History = () => {
         <div className="mt-12">
           <MeasurementHistory />
         </div>
-
-    </main>
+      </main>
     </div>
-    );
+  );
 };
 
 export default History;

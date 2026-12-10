@@ -1,130 +1,123 @@
-import cv2
-import numpy as np
-from PIL import Image
 import io
 import logging
-from rembg import remove
-from typing import Union
+
+import numpy as np
 import torch
-from torchvision import transforms
+from PIL import Image, ImageOps
+from rembg import remove
+
+from .silhouette import crop_to_square, to_tensor
 
 logger = logging.getLogger(__name__)
 
-class ImageService:
-    """Service for image processing and segmentation"""
+# Alpha above this value counts as body (BodyM masks are binary 0/255).
+MASK_THRESHOLD = 127
+# Alpha above this value counts as "something was segmented".
+FOREGROUND_ALPHA = 10
+# Among segmented pixels, the share that must be clearly body. A photo with no
+# person (blank wall, landscape) yields a soft, uncertain matte (about 0.3 in a
+# test), a real person a crisp one (about 0.9). Heuristic: tuned on two images
+# only, see docs/07-ml-model.md.
+MIN_MASK_CONFIDENCE = 0.6
 
-    def __init__(self):
-        self.transform = transforms.Compose([
-            transforms.Resize((224, 224)),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-        ])
+
+class NoPersonFoundError(ValueError):
+    """Raised when background removal leaves no silhouette in the photo."""
+
+
+class ImageService:
+    """Turn a user photo into the network input.
+
+    Pipeline: EXIF orientation -> background removal (rembg) -> binary
+    silhouette -> crop to the silhouette and pad to a square -> normalized
+    tensor. The last two steps live in ``silhouette.py``, the same code the
+    model was trained with.
+    """
 
     async def process_image(self, image_data: bytes) -> torch.Tensor:
-        """
-        Process image: remove background and prepare for model
+        """Process a photo.
 
-        Args:
-            image_data: Raw image bytes
+        Parameters
+        ----------
+        image_data : bytes
+            Raw image file bytes.
 
-        Returns:
-            Processed image tensor ready for model inference
+        Returns
+        -------
+        torch.Tensor
+            Float tensor of shape ``(3, 224, 224)`` ready for the backbones.
+
+        Raises
+        ------
+        NoPersonFoundError
+            If no silhouette is found after removing the background.
         """
         try:
-            # Convert bytes to PIL Image
-            image = Image.open(io.BytesIO(image_data))
-
-            # Convert to RGB if necessary
-            if image.mode != 'RGB':
-                image = image.convert('RGB')
-
-            # Remove background using rembg
-            segmented_image = self._remove_background(image)
-
-            # Create mask (white silhouette on black background)
-            mask = self._create_body_mask(segmented_image)
-
-            # Ensure it's in RGB and apply transformation
-            mask_rgb = mask.convert("RGB")
-            processed_tensor = self.transform(mask_rgb)
-
-            return processed_tensor
-
+            crop = crop_to_square(self.extract_mask(image_data))
+            if not crop.any():
+                raise NoPersonFoundError("No person was found in the photo")
+            return to_tensor(crop)
+        except NoPersonFoundError:
+            raise
         except Exception as e:
             logger.error(f"Error processing image: {e}")
             raise
 
+    def segment(self, image_data: bytes) -> tuple[np.ndarray, float]:
+        """Segment the photo and return ``(binary_mask, confidence)``.
+
+        Unlike :meth:`extract_mask` this never rejects a photo; it is meant for
+        tools that want to inspect or recalibrate the confidence threshold.
+        """
+        image = ImageOps.exif_transpose(Image.open(io.BytesIO(image_data)))
+        if image.mode != "RGB":
+            image = image.convert("RGB")
+        segmented = self._remove_background(image)
+        return self._create_body_mask(segmented), self._mask_confidence(segmented)
+
+    def extract_mask(self, image_data: bytes) -> np.ndarray:
+        """Segment the person and return the full-frame binary silhouette.
+
+        Parameters
+        ----------
+        image_data : bytes
+            Raw image file bytes.
+
+        Returns
+        -------
+        np.ndarray
+            ``uint8`` array ``(H, W)`` of the oriented photo, 255 for body.
+
+        Raises
+        ------
+        NoPersonFoundError
+            If the segmentation is too uncertain to be a person.
+        """
+        mask, confidence = self.segment(image_data)
+        if confidence < MIN_MASK_CONFIDENCE:
+            raise NoPersonFoundError(
+                "Could not clearly find a person in the photo. "
+                "Use a plain background and show your full body."
+            )
+        return mask
+
     def _remove_background(self, image: Image.Image) -> Image.Image:
-        """Remove background from image using rembg"""
-        try:
-            # Convert PIL to bytes
-            img_byte_arr = io.BytesIO()
-            image.save(img_byte_arr, format='PNG')
-            img_byte_arr = img_byte_arr.getvalue()
+        """Remove the background and return an RGBA image (alpha = body)."""
+        buffer = io.BytesIO()
+        image.save(buffer, format="PNG")
+        return Image.open(io.BytesIO(remove(buffer.getvalue())))
 
-            # Remove background
-            result = remove(img_byte_arr)
+    def _mask_confidence(self, image: Image.Image) -> float:
+        """Share of segmented pixels that are clearly body (1.0 = crisp matte)."""
+        if image.mode != "RGBA":
+            return 0.0
+        alpha = np.asarray(image)[:, :, 3]
+        segmented = int((alpha > FOREGROUND_ALPHA).sum())
+        return 0.0 if segmented == 0 else float((alpha > MASK_THRESHOLD).sum()) / segmented
 
-            # Convert back to PIL
-            return Image.open(io.BytesIO(result))
-
-        except Exception as e:
-            logger.error(f"Error removing background: {e}")
-            # If background removal fails, return original image
-            return image
-
-    def _create_body_mask(self, image: Image.Image) -> Image.Image:
-        """
-        Create body mask (white silhouette on black background)
-        Similar to the training data format
-        """
-        try:
-            # Convert to numpy array
-            img_array = np.array(image)
-
-            # Create mask from alpha channel if available
-            if img_array.shape[2] == 4:  # RGBA
-                alpha = img_array[:, :, 3]
-                mask = np.where(alpha > 0, 255, 0).astype(np.uint8)
-            else:  # RGB
-                gray = cv2.cvtColor(img_array, cv2.COLOR_RGB2GRAY)
-                _, mask = cv2.threshold(gray, 1, 255, cv2.THRESH_BINARY)
-
-            # Create 3-channel mask (white body on black background)
-            mask_3ch = np.stack([mask, mask, mask], axis=2)
-
-            # Convert back to PIL
-            return Image.fromarray(mask_3ch)
-
-        except Exception as e:
-            logger.error(f"Error creating body mask: {e}")
-            return image.convert('RGB')
-
-    def _enhance_mask(self, mask: np.ndarray) -> np.ndarray:
-        """Apply morphological operations to enhance mask"""
-        try:
-            kernel = np.ones((3, 3), np.uint8)
-            mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
-            mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
-            mask = cv2.GaussianBlur(mask, (3, 3), 0)
-            return mask
-
-        except Exception as e:
-            logger.error(f"Error enhancing mask: {e}")
-            return mask
-
-    def save_processed_image(self, image_tensor: torch.Tensor, filepath: str):
-        """Save processed image tensor to file (for debugging)"""
-        try:
-            mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
-            std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
-
-            denormalized = image_tensor * std + mean
-            denormalized = torch.clamp(denormalized, 0, 1)
-
-            to_pil = transforms.ToPILImage()
-            image = to_pil(denormalized)
-            image.save(filepath)
-
-        except Exception as e:
-            logger.error(f"Error saving processed image: {e}")
+    def _create_body_mask(self, image: Image.Image) -> np.ndarray:
+        """Return a binary ``uint8`` mask (255 = body) from the alpha channel."""
+        if image.mode != "RGBA":
+            raise ValueError("Background removal did not return an alpha channel")
+        alpha = np.asarray(image)[:, :, 3]
+        return np.where(alpha > MASK_THRESHOLD, 255, 0).astype(np.uint8)

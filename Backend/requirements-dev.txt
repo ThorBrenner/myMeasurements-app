@@ -1,0 +1,12 @@
+-r requirements.txt
+
+# Tests
+pytest>=8.0
+httpx>=0.27
+
+# Formatting and lint (see docs/13-versionamento-documentacao.md, section 8)
+black>=24.0
+ruff>=0.6
+
+# Migrations
+alembic>=1.13

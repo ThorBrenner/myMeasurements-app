@@ -1,0 +1,6 @@
+dist
+node_modules
+package-lock.json
+bun.lockb
+# Generated shadcn/ui components
+src/components/ui
