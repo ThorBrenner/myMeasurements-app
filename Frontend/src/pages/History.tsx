@@ -3,7 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Link, useLocation } from "react-router-dom";
 import { User, ArrowLeft, Download, Share, Upload as UploadIcon } from "lucide-react";
 import { MeasurementDisplay } from "@/components/MeasurementDisplay";
-import { BodyViewer3D } from "@/components/BodyViewer3D";
 import { MeasurementHistory } from "@/components/MeasurementHistory";
 import { useAuth } from "@/components/AuthContext";
 

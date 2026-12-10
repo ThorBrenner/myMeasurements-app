@@ -9,6 +9,7 @@ Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho q
   - Conta: `DELETE /auth/me` com senha e botão em `/profile`; removidos telefone, cidade e data de cadastro fictícios; visitante sem login vai para `/login`.
   - Dashboard: removidos os dados inventados; a data mostrada é a da análise.
   - "Share" (imagem) e "Export" (`.xlsx`) funcionam no dashboard; imagem e planilha conferidas gerando-as em Node com dados de exemplo, **sem teste no navegador**. O modelo 3D continua no escopo.
+  - Manequim 3D no dashboard (`three` 0.187.0). Verificado: 5 testes da geometria (perímetros e comprimentos iguais aos medidos, altura, apoio no chão) e desenho conferido com um renderizador de teste. **Não testado:** a cena WebGL em navegador.
   - Privacidade: `/privacy` e os avisos de upload e da página inicial descrevem só o comportamento existente. **Falta** o e-mail de contato.
   - Verificado: 54 testes de backend; Ruff e Black; `tsc`, ESLint (0 erros) e build; teste de fumaça com os pesos e o `rembg` reais (foto em branco 422, silhueta desenhada 200, exclusão de conta 204). **Não verificado:** as telas novas no navegador e o Docker.
 

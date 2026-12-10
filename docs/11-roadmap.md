@@ -44,7 +44,8 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 ## Fase 4: produto e publicação
 
 - [x] Dashboard: compartilhar como imagem e exportar planilha `.xlsx` das medidas.
-- [ ] Modelo 3D interativo gerado a partir das medidas da análise (dívida 30): as circunferências e comprimentos do modelo devem corresponder aos valores calculados.
+- [x] Manequim 3D paramétrico a partir das medidas da análise (dívida 30).
+- [ ] Testar o 3D em navegador e celular; avaliar um modelo mais realista (SMPL exige licença comercial).
 - Cliente de API central com `VITE_API_URL`; i18n PT-BR/EN.
 - Guia de captura das fotos na interface (pose, distância, fundo).
 - [x] LGPD: exclusão de conta e dados; política reescrita conforme o comportamento real.

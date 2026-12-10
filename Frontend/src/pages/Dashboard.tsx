@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router-dom";
 import { User, Download, Share } from "lucide-react";
 import { MeasurementDisplay } from "@/components/MeasurementDisplay";
-import { BodyViewer3D } from "@/components/BodyViewer3D";
 import { getErrorMessage } from "@/lib/api";
 import type { MeasurementData } from "@/lib/measurements";
 import { shareMeasurements } from "@/lib/shareImage";
 import { downloadSpreadsheet } from "@/lib/spreadsheet";
+
+// Loaded on demand: the 3D library is large and only this page needs it.
+const BodyViewer3D = lazy(() =>
+  import("@/components/BodyViewer3D").then((module) => ({ default: module.BodyViewer3D })),
+);
 
 const Dashboard = () => {
   const { state } = useLocation();
@@ -90,6 +94,14 @@ const Dashboard = () => {
         <div className="mt-12">
           <MeasurementDisplay measurements={measurements} onData={setData} />
         </div>
+
+        {data && data.items.length > 0 && (
+          <div className="mt-12">
+            <Suspense fallback={<p className="text-center text-gray-600">Loading 3D model...</p>}>
+              <BodyViewer3D data={data} />
+            </Suspense>
+          </div>
+        )}
       </main>
     </div>
   );

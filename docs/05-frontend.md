@@ -34,12 +34,15 @@ O proxy `/api` e o host de HMR que apontavam para uma VM temporária (`manusvm.c
 - `DeleteAccountDialog`: em `/profile`; pede a senha e chama `DELETE /auth/me`.
 - `MeasurementDisplay`: mostra as medidas de uma análise.
 - `MeasurementHistory`: lista e compara medições ao longo do tempo.
-- `BodyViewer3D`: visual do corpo com abas e botões de zoom/rotação. Não usa biblioteca 3D, então aparenta ser ilustrativo (não verificado em detalhe).
+- `BodyViewer3D`: em `/dashboard`, manequim 3D da análise (three.js, carregado sob demanda), com rotação, zoom, vistas fixas e destaque de cada medida (pela lista ou clicando no corpo). A geometria fica em `lib/mannequin.ts`, sem dependência de renderização:
+  - cada circunferência vira uma seção elíptica com exatamente aquele perímetro; os comprimentos definem as distâncias;
+  - **aproximações fixas** (não medidas): cabeça, pescoço, mãos, pés, profundidade de cada seção, altura de peito, cintura, quadril, joelho e articulações, e a abertura dos braços;
+  - se perna + ombro-virilha não deixarem espaço para a cabeça, o tronco é desenhado mais curto e a tela avisa.
 - `components/ui/*`: componentes shadcn/ui gerados; não editar à mão sem necessidade.
 
 ## Desenvolvimento
 
-Porta de dev: **8080** (`strictPort`). Scripts: `dev`, `build`, `lint`, `preview`, `format`, `format:check` (Prettier; ignora `src/components/ui`). O ESLint inclui `eslint-plugin-tsdoc` (aviso de sintaxe TSDoc). O README fala em Bun (`bun.lockb`), mas o `Dockerfile` usa npm e `package-lock.json`.
+Porta de dev: **8080** (`strictPort`). Scripts: `dev`, `build`, `lint`, `preview`, `test` (executor do Node sobre `tests/`, hoje só a geometria do manequim), `format`, `format:check` (Prettier; ignora `src/components/ui`). O ESLint inclui `eslint-plugin-tsdoc` (aviso de sintaxe TSDoc). O README fala em Bun (`bun.lockb`), mas o `Dockerfile` usa npm e `package-lock.json`.
 
 ## Pontos de atenção
 

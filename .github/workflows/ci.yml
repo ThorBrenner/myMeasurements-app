@@ -65,6 +65,8 @@ jobs:
         run: npx tsc -p tsconfig.app.json --noEmit
       - name: Prettier
         run: npm run format:check
+      - name: Tests
+        run: npm test
       - name: Build
         run: npm run build
 

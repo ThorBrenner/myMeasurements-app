@@ -15,7 +15,7 @@ Aplicação web que estima **medidas corporais** a partir de duas fotos do usuá
 
 ## Objetivos
 
-Também faz parte do escopo um **modelo 3D do corpo** coerente com as medidas calculadas. Hoje o `BodyViewer3D` é só um marcador visual.
+Também faz parte do escopo um **modelo 3D do corpo** coerente com as medidas calculadas. Hoje é um manequim paramétrico (`BodyViewer3D`), não uma réplica da pessoa.
 
 1. Melhorar a precisão das medidas (ajuste fino do modelo, pré-processamento consistente com o treino).
 2. Publicar como site seguro, respeitando a LGPD.

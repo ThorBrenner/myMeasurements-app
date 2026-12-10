@@ -188,7 +188,9 @@ const Index = () => {
                   </Link>
                 </li>
                 <li>
-                  <span className="cursor-not-allowed">3D Viewer (Soon)</span>
+                  <Link to="/dashboard" className="hover:text-white transition-colors">
+                    3D Viewer
+                  </Link>
                 </li>
               </ul>
             </div>
