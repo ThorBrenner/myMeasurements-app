@@ -31,4 +31,6 @@ convention = "numpy"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Makes `app` importable under a bare `pytest` (as in CI), not only `python -m pytest`.
+pythonpath = ["."]
 addopts = "-q"
