@@ -17,7 +17,7 @@
 
 ## Estado e autenticação
 
-- `AuthContext` (`src/components/AuthContext.tsx`) expõe `user`, `isAuthenticated`, `login`, `register`, `logout`, `isLoading`.
+- `AuthContext` (`src/components/AuthContext.tsx`) expõe `user`, `isAuthenticated`, `login`, `register`, `logout`, `deleteAccount`, `isLoading`.
 - Token e usuário ficam em `localStorage` (`token`, `user`).
 - `@tanstack/react-query` está configurado, mas as chamadas usam `fetch` direto em `useEffect`.
 
@@ -30,6 +30,7 @@ O proxy `/api` e o host de HMR que apontavam para uma VM temporária (`manusvm.c
 ## Componentes principais
 
 - `PhotoUploadForm`: coleta gênero, idade, altura, peso e as duas fotos; valida no cliente; envia para `/measurements/upload-photos`.
+- `DeleteAccountDialog`: em `/profile`; pede a senha e chama `DELETE /auth/me`.
 - `MeasurementDisplay`: mostra as medidas de uma análise.
 - `MeasurementHistory`: lista e compara medições ao longo do tempo.
 - `BodyViewer3D`: visual do corpo com abas e botões de zoom/rotação. Não usa biblioteca 3D, então aparenta ser ilustrativo (não verificado em detalhe).

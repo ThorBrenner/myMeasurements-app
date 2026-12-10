@@ -54,6 +54,10 @@ class UserLogin(BaseModel):
     password: str
 
 
+class AccountDelete(BaseModel):
+    password: str = Field(description="Current password, to confirm the deletion")
+
+
 class UserInDB(UserBase):
     id: str
     hashed_password: str

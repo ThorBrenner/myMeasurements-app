@@ -9,6 +9,7 @@ Base local: `http://localhost:8001`. Documentação interativa gerada pelo FastA
 | POST | `/auth/register` | JSON `{email, name, password}` | `{id, email, name}`. Erro 400 se o e-mail já existe; 422 se a senha tiver menos de 8 caracteres ou mais de 72 bytes |
 | POST | `/auth/login` | JSON `{email, password}` | `{access_token, token_type: "bearer"}`. Erro 401 se inválido |
 | GET | `/auth/me` | | `{id, email, name}` (protegida). Token inválido ou usuário inexistente: 401 |
+| DELETE | `/auth/me` | JSON `{password}` | 204. Apaga a conta e todas as medidas do usuário (protegida). Senha errada: 403 |
 
 ## Medidas (todas protegidas)
 

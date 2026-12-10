@@ -13,6 +13,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<boolean>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
+  deleteAccount: (password: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -133,12 +134,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     localStorage.removeItem("token");
   };
 
+  /**
+   * Permanently delete the account and its measurements, then sign out.
+   * @param password - Current password, required by the API.
+   * @throws Error when the API refuses the deletion.
+   */
+  const deleteAccount = async (password: string): Promise<void> => {
+    const res = await fetch(`${API_URL}/auth/me`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      body: JSON.stringify({ password }),
+    });
+
+    if (!res.ok) throw new Error(await readApiError(res, "Could not delete the account"));
+    logout();
+  };
+
   const value = {
     user,
     isAuthenticated,
     login,
     register,
     logout,
+    deleteAccount,
     isLoading,
   };
 

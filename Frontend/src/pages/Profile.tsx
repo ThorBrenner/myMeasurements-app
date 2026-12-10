@@ -2,23 +2,13 @@ import { API_URL } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Link } from "react-router-dom";
-import {
-  User,
-  ArrowRight,
-  Calendar,
-  Mail,
-  Phone,
-  MapPin,
-  Activity,
-  BarChart3,
-  Settings,
-  LogOut,
-} from "lucide-react";
+import { Link, Navigate } from "react-router-dom";
+import { User, ArrowRight, Mail, Activity, BarChart3, Settings, LogOut } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
+import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
 
 const Profile = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, isLoading } = useAuth();
 
   const [totalAnalyses, setTotalAnalyses] = useState<number>(0);
   const [lastAnalysis, setLastAnalysis] = useState<string>("");
@@ -65,6 +55,9 @@ const Profile = () => {
 
     fetchMeasurements();
   }, []);
+
+  if (isLoading) return null;
+  if (!user) return <Navigate to="/login" replace />;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -134,7 +127,7 @@ const Profile = () => {
                   <User className="mr-2 h-5 w-5 text-indigo-600" />
                   Personal Information
                 </CardTitle>
-                <CardDescription>Your account details and contact information</CardDescription>
+                <CardDescription>Your account details</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center p-4 bg-gray-50 rounded-lg">
@@ -142,27 +135,6 @@ const Profile = () => {
                   <div>
                     <p className="text-sm text-gray-600">Email</p>
                     <p className="font-medium text-gray-900">{user.email}</p>
-                  </div>
-                </div>
-                <div className="flex items-center p-4 bg-gray-50 rounded-lg">
-                  <Phone className="h-5 w-5 text-gray-500 mr-3" />
-                  <div>
-                    <p className="text-sm text-gray-600">Phone</p>
-                    <p className="font-medium text-gray-900">+1 (555) 123-4567</p>
-                  </div>
-                </div>
-                <div className="flex items-center p-4 bg-gray-50 rounded-lg">
-                  <MapPin className="h-5 w-5 text-gray-500 mr-3" />
-                  <div>
-                    <p className="text-sm text-gray-600">Location</p>
-                    <p className="font-medium text-gray-900">New York, NY</p>
-                  </div>
-                </div>
-                <div className="flex items-center p-4 bg-gray-50 rounded-lg">
-                  <Calendar className="h-5 w-5 text-gray-500 mr-3" />
-                  <div>
-                    <p className="text-sm text-gray-600">Member Since</p>
-                    <p className="font-medium text-gray-900">January 2024</p>
                   </div>
                 </div>
               </CardContent>
@@ -174,23 +146,10 @@ const Profile = () => {
                   <Settings className="mr-2 h-5 w-5 text-indigo-600" />
                   Account Actions
                 </CardTitle>
-                <CardDescription>Manage your account and preferences</CardDescription>
+                <CardDescription>Delete your account and all saved measurements</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Link to="">
-                    <Button variant="outline" className="w-full">
-                      <Settings className="mr-2 h-4 w-4" />
-                      Edit Profile
-                    </Button>
-                  </Link>
-                  <Link to="">
-                    <Button variant="outline" className="w-full">
-                      <User className="mr-2 h-4 w-4" />
-                      Privacy Settings
-                    </Button>
-                  </Link>
-                </div>
+                <DeleteAccountDialog />
               </CardContent>
             </Card>
           </div>
