@@ -47,10 +47,12 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 - [x] Dashboard: compartilhar como imagem e exportar planilha `.xlsx` das medidas.
 - [x] Manequim 3D paramétrico a partir das medidas da análise (dívida 30).
 - [ ] Testar o 3D em navegador e celular; avaliar um modelo mais realista (SMPL exige licença comercial).
-- Cliente de API central com `VITE_API_URL`; i18n PT-BR/EN.
-- Guia de captura das fotos na interface (pose, distância, fundo).
+- [x] Cliente de API central com `VITE_API_URL`.
+- [ ] i18n PT-BR/EN.
+- [x] Guia de captura das fotos na interface (pose, distância, fundo).
 - [x] LGPD: exclusão de conta e dados; política reescrita conforme o comportamento real.
-- [ ] LGPD: consentimento antes do upload, contato e revisão jurídica.
+- [x] LGPD: consentimento antes do upload, registrado e revogável.
+- [ ] LGPD: contato, retenção e revisão jurídica.
 - [x] Dados fictícios removidos do dashboard (dívida 31).
 - Hospedagem: frontend estático, backend em container, Postgres gerenciado, pesos no Hugging Face Hub.
 - HTTPS, CORS restrito, cookies seguros, monitoramento e backups.

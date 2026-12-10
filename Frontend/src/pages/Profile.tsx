@@ -1,4 +1,6 @@
-import { API_URL } from "@/lib/api";
+import { apiRequest, getErrorMessage } from "@/lib/api";
+import { parseApiDate } from "@/lib/measurements";
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +10,7 @@ import { useAuth } from "@/components/AuthContext";
 import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
 
 const Profile = () => {
-  const { user, logout, isLoading } = useAuth();
+  const { user, logout, isLoading, withdrawPhotoConsent } = useAuth();
 
   const [totalAnalyses, setTotalAnalyses] = useState<number>(0);
   const [lastAnalysis, setLastAnalysis] = useState<string>("");
@@ -18,7 +20,7 @@ const Profile = () => {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return parseApiDate(dateString).toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -30,20 +32,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchMeasurements = async () => {
       try {
-        const token = localStorage.getItem("token");
-        if (!token) throw new Error("Authentication token not found");
-
-        const response = await fetch(`${API_URL}/measurements/`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (!response.ok) throw new Error("Failed to fetch measurements");
-
-        const data = await response.json();
+        const data = await apiRequest<{ timestamp: string }[]>("/measurements/");
         setTotalAnalyses(data.length);
         if (data.length > 0) {
           setLastAnalysis(formatDate(data[0].timestamp)); // mais recente
@@ -55,6 +44,15 @@ const Profile = () => {
 
     fetchMeasurements();
   }, []);
+
+  const handleWithdraw = async () => {
+    try {
+      await withdrawPhotoConsent();
+      toast.success("Consent withdrawn");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
 
   if (isLoading) return null;
   if (!user) return <Navigate to="/login" replace />;
@@ -146,9 +144,21 @@ const Profile = () => {
                   <Settings className="mr-2 h-5 w-5 text-indigo-600" />
                   Account Actions
                 </CardTitle>
-                <CardDescription>Delete your account and all saved measurements</CardDescription>
+                <CardDescription>Photo consent and account deletion</CardDescription>
               </CardHeader>
               <CardContent>
+                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                  <p className="text-sm text-gray-600 mb-2">
+                    {user.has_photo_consent
+                      ? "You agreed to the processing of your photos."
+                      : "You have not agreed to photo processing. It is asked before the next analysis."}
+                  </p>
+                  {user.has_photo_consent && (
+                    <Button variant="outline" size="sm" onClick={handleWithdraw}>
+                      Withdraw consent
+                    </Button>
+                  )}
+                </div>
                 <DeleteAccountDialog />
               </CardContent>
             </Card>

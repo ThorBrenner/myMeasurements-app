@@ -11,7 +11,9 @@ Estado atual:
 - Exclusão de conta e de todas as medidas: `DELETE /auth/me`, com senha, disponível em `/profile`.
 - Os arquivos do upload podem passar por arquivo temporário do servidor (o Starlette grava em disco uploads acima de 1 MB) e são descartados ao fim da requisição.
 
-Requisitos ainda abertos para publicar: consentimento explícito antes do upload, política de retenção definida, contato real e revisão jurídica.
+- Consentimento antes do upload: registrado com versão e data, exigido pela API e revogável em `/profile`. O texto declara 18 anos ou mais e **ainda não passou por revisão jurídica**.
+
+Requisitos ainda abertos para publicar: política de retenção definida, contato real e revisão jurídica.
 
 ## Segredos e configuração
 

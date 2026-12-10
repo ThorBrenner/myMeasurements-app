@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String
+from sqlalchemy import Column, DateTime, String
 
 from .database import Base
 
@@ -9,3 +9,6 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=False)
     hashed_password = Column(String, nullable=False)
+    # Version of the photo-processing consent accepted, and when (UTC).
+    consent_version = Column(String)
+    consented_at = Column(DateTime)

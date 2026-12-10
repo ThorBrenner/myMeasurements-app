@@ -4,6 +4,7 @@ Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho q
 
 ## Estado atual
 
+- **2026-12-10 (Fase 4, branch `feature/phase-4-consent-guide`, commits locais):** consentimento antes do upload (API e tela, migration `0002`, exige 18 anos), guia de captura com ilustrações e miniaturas, e cliente de API único. Bancos existentes precisam de `alembic upgrade head` (o container faz ao iniciar). **Não testado em navegador.**
 - **2026-12-10 (Fase 3, branch `feature/phase-3-inference`, commits locais):**
   - Limite de requisições em login, cadastro, upload e exclusão de conta. Corrigida uma regressão: a tela de login passara a exigir 8 caracteres e barrava contas antigas.
   - Backbones em ONNX; API sem PyTorch. Medido no computador do autor (60 análises, sem rembg): importação 3,77 s para 0,35 s; mediana por análise 35,2 ms para 5,8 ms; pico de memória 657 MB para 441 MB. Paridade nas 1.684 fotos do Test A: 9,5e-4 cm no máximo.

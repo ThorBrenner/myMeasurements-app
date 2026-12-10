@@ -1,4 +1,5 @@
-import { API_URL, getErrorMessage } from "@/lib/api";
+import { apiRequest, getErrorMessage } from "@/lib/api";
+import { parseApiDate } from "@/lib/measurements";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -94,20 +95,7 @@ export const MeasurementHistory = () => {
 
   const fetchMeasurements = async () => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) throw new Error("Authentication token not found");
-
-      const response = await fetch(`${API_URL}/measurements/`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) throw new Error("Failed to fetch measurements");
-
-      const data = await response.json();
+      const data = await apiRequest<BodyMeasurement[]>("/measurements/");
       setMeasurements(data);
     } catch (error) {
       console.error("Error fetching measurements:", error);
@@ -118,7 +106,7 @@ export const MeasurementHistory = () => {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return parseApiDate(dateString).toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",

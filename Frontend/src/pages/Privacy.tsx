@@ -13,7 +13,7 @@ const SECTIONS: { title: string; icon: LucideIcon; items: string[] }[] = [
     items: [
       "Account: your name, e-mail address and password. The password is stored only as a bcrypt hash.",
       "For each analysis: your height, weight, the estimated measurements and the date.",
-      "Front and side photos of your body, used to estimate the measurements.",
+      "Front and side photos of your body, used to estimate the measurements. They are analysed only after you consent, and the version and date of that consent are recorded.",
       "Gender is used in the calculation and is not saved. Age is sent with the form but is neither used nor saved.",
       "The server's technical logs may record your IP address, the pages requested and errors.",
     ],
@@ -41,6 +41,7 @@ const SECTIONS: { title: string; icon: LucideIcon; items: string[] }[] = [
     title: "Deleting your data",
     icon: Trash,
     items: [
+      "You can withdraw your consent to photo processing on your profile page.",
       "Use Delete account on your profile page. It permanently removes your account and all saved measurements.",
     ],
   },

@@ -12,7 +12,7 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | 4 | **Resolvido (Fase 0).** CORS aberto com credenciais | `Backend/app/main.py:37` |
 | 5 | **Resolvido (Fase 0).** `http://localhost:8000` fixo no frontend | `AuthContext.tsx`, `PhotoUploadForm.tsx`, `MeasurementDisplay.tsx`, `MeasurementHistory.tsx`, `Profile.tsx` |
 | 6 | **Resolvido (Fase 0).** `console.log` do token JWT | `Frontend/src/components/AuthContext.tsx` |
-| 7 | **Parcial.** Há exclusão de conta e dados e a política descreve o comportamento real. Faltam consentimento antes do upload, retenção definida e contato | produto |
+| 7 | **Parcial.** Há exclusão de conta e dados e a política descreve o comportamento real. Há consentimento registrado antes do upload. Faltam retenção definida, contato e revisão jurídica | produto |
 
 ## P1: precisão do modelo
 

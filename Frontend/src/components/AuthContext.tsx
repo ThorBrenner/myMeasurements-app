@@ -1,10 +1,12 @@
-import { API_URL, readApiError } from "@/lib/api";
+import { apiRequest, SESSION_EXPIRED_EVENT } from "@/lib/api";
+import { CONSENT_VERSION } from "@/lib/consent";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface User {
   id: string;
   email: string;
   name: string;
+  has_photo_consent: boolean;
 }
 
 interface AuthContextType {
@@ -14,6 +16,8 @@ interface AuthContextType {
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
   deleteAccount: (password: string) => Promise<void>;
+  grantPhotoConsent: () => Promise<void>;
+  withdrawPhotoConsent: () => Promise<void>;
   isLoading: boolean;
 }
 
@@ -29,69 +33,39 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const isAuthenticated = !!user;
 
+  const saveUser = (data: User) => {
+    setUser(data);
+    localStorage.setItem("user", JSON.stringify(data));
+  };
+
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      fetch(`${API_URL}/auth/me`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        signal: AbortSignal.timeout(5000),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("Failed to fetch user data");
-          return res.json();
-        })
-        .then((data) => {
-          setUser(data);
-          localStorage.setItem("user", JSON.stringify(data));
-        })
+    window.addEventListener(SESSION_EXPIRED_EVENT, logout);
+    if (localStorage.getItem("token")) {
+      apiRequest<User>("/auth/me", { signal: AbortSignal.timeout(5000) })
+        .then(saveUser)
         .catch((err) => {
           console.error("/auth/me error:", err);
           logout();
         })
-        .finally(() => {
-          setIsLoading(false);
-        });
+        .finally(() => setIsLoading(false));
     } else {
       setIsLoading(false);
     }
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, logout);
   }, []);
 
   const login = async (email: string, password: string): Promise<void> => {
     setIsLoading(true);
     try {
-      const res = await fetch(`${API_URL}/auth/login`, {
+      const { access_token } = await apiRequest<{ access_token: string }>("/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
+        json: { email, password },
+        auth: false,
         signal: AbortSignal.timeout(5000),
+        fallback: "Invalid credentials",
       });
-
-      if (!res.ok) {
-        throw new Error(await readApiError(res, "Invalid credentials"));
-      }
-
-      const data = await res.json();
-      localStorage.setItem("token", data.access_token);
-
-      // Fetch user data immediately after login
-      const userRes = await fetch(`${API_URL}/auth/me`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${data.access_token}`,
-        },
-        signal: AbortSignal.timeout(5000),
-      });
-
-      if (!userRes.ok) throw new Error("Failed to fetch user profile");
-
-      const userData = await userRes.json();
-      setUser(userData);
-      localStorage.setItem("user", JSON.stringify(userData));
+      localStorage.setItem("token", access_token);
+      saveUser(await apiRequest<User>("/auth/me", { signal: AbortSignal.timeout(5000) }));
     } finally {
       setIsLoading(false);
     }
@@ -100,19 +74,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (email: string, password: string, name: string): Promise<void> => {
     setIsLoading(true);
     try {
-      const res = await fetch(`${API_URL}/auth/register`, {
+      await apiRequest("/auth/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password, name }),
+        json: { email, password, name },
+        auth: false,
         signal: AbortSignal.timeout(5000),
+        fallback: "Registration failed",
       });
-
-      if (!res.ok) {
-        throw new Error(await readApiError(res, "Registration failed"));
-      }
-
       await login(email, password);
     } finally {
       setIsLoading(false);
@@ -131,17 +99,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
    * @throws Error when the API refuses the deletion.
    */
   const deleteAccount = async (password: string): Promise<void> => {
-    const res = await fetch(`${API_URL}/auth/me`, {
+    await apiRequest("/auth/me", {
       method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-      body: JSON.stringify({ password }),
+      json: { password },
+      fallback: "Could not delete the account",
     });
-
-    if (!res.ok) throw new Error(await readApiError(res, "Could not delete the account"));
     logout();
+  };
+
+  /** Record consent to the current text in `lib/consent.ts`. */
+  const grantPhotoConsent = async (): Promise<void> => {
+    saveUser(
+      await apiRequest<User>("/auth/me/consent", {
+        method: "POST",
+        json: { version: CONSENT_VERSION },
+      }),
+    );
+  };
+
+  const withdrawPhotoConsent = async (): Promise<void> => {
+    await apiRequest("/auth/me/consent", { method: "DELETE" });
+    if (user) saveUser({ ...user, has_photo_consent: false });
   };
 
   const value = {
@@ -151,6 +129,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     register,
     logout,
     deleteAccount,
+    grantPhotoConsent,
+    withdrawPhotoConsent,
     isLoading,
   };
 

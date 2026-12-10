@@ -1,17 +1,23 @@
-import { API_URL, getErrorMessage } from "@/lib/api";
+import { apiRequest, getErrorMessage } from "@/lib/api";
+import { CONSENT_DETAILS, CONSENT_STATEMENT } from "@/lib/consent";
+import { PhotoGuide } from "@/components/PhotoGuide";
+import { PhotoPreview } from "@/components/PhotoPreview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Upload, Image as ImageIcon, User, Scale, Ruler, Calendar, Users } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/components/AuthContext";
 
 // Keep in sync with HEIGHT_RANGE_CM / WEIGHT_RANGE_KG in Backend/app/routers/measurements.py.
 const HEIGHT_RANGE_CM = [100, 250] as const;
 const WEIGHT_RANGE_KG = [25, 400] as const;
+const MIN_AGE = 18;
+// Keep in sync with MAX_IMAGE_SIZE in the backend.
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 interface UserDetails {
   gender: string;
@@ -22,7 +28,8 @@ interface UserDetails {
 
 export const PhotoUploadForm = () => {
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, grantPhotoConsent } = useAuth();
+  const [accepted, setAccepted] = useState(false);
   const [frontPhoto, setFrontPhoto] = useState<File | null>(null);
   const [sidePhoto, setSidePhoto] = useState<File | null>(null);
   const [userDetails, setUserDetails] = useState<UserDetails>({
@@ -43,7 +50,9 @@ export const PhotoUploadForm = () => {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, type: "front" | "side") => {
     const file = event.target.files?.[0];
     if (file) {
-      if (file.type.startsWith("image/")) {
+      if (file.size > MAX_PHOTO_BYTES) {
+        toast.error("Each photo must be at most 10 MB");
+      } else if (file.type.startsWith("image/")) {
         if (type === "front") {
           setFrontPhoto(file);
         } else {
@@ -91,10 +100,10 @@ export const PhotoUploadForm = () => {
     if (
       userDetails.age &&
       (isNaN(Number(userDetails.age)) ||
-        Number(userDetails.age) <= 12 ||
+        Number(userDetails.age) < MIN_AGE ||
         Number(userDetails.age) > 120)
     ) {
-      newErrors.age = "Please enter a valid age";
+      newErrors.age = `Age must be between ${MIN_AGE} and 120`;
     }
 
     setErrors(newErrors);
@@ -125,25 +134,13 @@ export const PhotoUploadForm = () => {
     formData.append("age", userDetails.age);
 
     try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        throw new Error("Authentication token not found");
-      }
+      if (!user?.has_photo_consent) await grantPhotoConsent();
 
-      const response = await fetch(`${API_URL}/measurements/upload-photos`, {
+      const data = await apiRequest<{ measurement: object }>("/measurements/upload-photos", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
+        form: formData,
+        fallback: "Upload failed",
       });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || "Upload failed");
-      }
-
-      const data = await response.json();
 
       toast.success("Photos uploaded and measurements calculated successfully!");
       navigate("/dashboard", { state: { measurements: data.measurement } });
@@ -161,7 +158,8 @@ export const PhotoUploadForm = () => {
     userDetails.gender &&
     userDetails.height &&
     userDetails.weight &&
-    userDetails.age;
+    userDetails.age &&
+    (user?.has_photo_consent || accepted);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-12 px-4">
@@ -222,7 +220,7 @@ export const PhotoUploadForm = () => {
                   value={userDetails.age}
                   onChange={(e) => handleInputChange("age", e.target.value)}
                   placeholder="25"
-                  min="1"
+                  min={MIN_AGE}
                   max="120"
                   className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors ${
                     errors.age ? "border-red-300 bg-red-50" : "border-gray-300"
@@ -276,6 +274,8 @@ export const PhotoUploadForm = () => {
             </div>
           </div>
 
+          <PhotoGuide />
+
           {/* Photo Upload Section */}
           <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
             <div className="flex items-center mb-6">
@@ -308,7 +308,7 @@ export const PhotoUploadForm = () => {
                   >
                     {frontPhoto ? (
                       <div className="space-y-3">
-                        <ImageIcon className="h-12 w-12 text-green-600 mx-auto" />
+                        <PhotoPreview file={frontPhoto} />
                         <div>
                           <p className="font-medium text-green-700">{frontPhoto.name}</p>
                           <p className="text-sm text-green-600">
@@ -356,7 +356,7 @@ export const PhotoUploadForm = () => {
                   >
                     {sidePhoto ? (
                       <div className="space-y-3">
-                        <ImageIcon className="h-12 w-12 text-green-600 mx-auto" />
+                        <PhotoPreview file={sidePhoto} />
                         <div>
                           <p className="font-medium text-green-700">{sidePhoto.name}</p>
                           <p className="text-sm text-green-600">
@@ -381,6 +381,31 @@ export const PhotoUploadForm = () => {
               </div>
             </div>
           </div>
+
+          {!user?.has_photo_consent && (
+            <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={accepted}
+                  onChange={(e) => setAccepted(e.target.checked)}
+                  className="mt-1 h-4 w-4"
+                />
+                <span className="font-medium text-gray-900">{CONSENT_STATEMENT}</span>
+              </label>
+              <ul className="list-disc ml-12 mt-3 space-y-1 text-sm text-gray-600">
+                {CONSENT_DETAILS.map((detail) => (
+                  <li key={detail}>{detail}</li>
+                ))}
+              </ul>
+              <Link
+                to="/privacy"
+                className="ml-7 mt-3 inline-block text-sm underline text-indigo-600"
+              >
+                Read the privacy policy
+              </Link>
+            </div>
+          )}
 
           {/* Submit Button */}
           <div className="text-center">
@@ -408,7 +433,7 @@ export const PhotoUploadForm = () => {
 
             {!isFormValid && (
               <p className="mt-3 text-sm text-gray-500">
-                Please complete height and weight fields and upload both photos to continue
+                Fill in all the fields, choose both photos and accept the consent to continue
               </p>
             )}
           </div>

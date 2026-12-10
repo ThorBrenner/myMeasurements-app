@@ -65,6 +65,11 @@ class UserInDB(UserBase):
 
 class UserResponse(UserBase):
     id: str
+    has_photo_consent: bool = False
+
+
+class ConsentGrant(BaseModel):
+    version: str = Field(description="Version of the consent text the user accepted")
 
 
 class BodyMeasurementBase(BaseModel):

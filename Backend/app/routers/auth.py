@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -10,12 +11,22 @@ from app.core.auth import (
     hash_password,
     verify_password,
 )
+from app.core.consent import CONSENT_VERSION
 from app.core.rate_limit import limit_delete_account, limit_login, limit_register
 from app.models import measurements as measurements_model
 from app.models import schemas
 from app.models import user as user_model
 
 router = APIRouter(prefix="/auth")
+
+
+def _user_response(user: user_model.User) -> schemas.UserResponse:
+    return schemas.UserResponse(
+        id=user.id,
+        email=user.email,
+        name=user.name,
+        has_photo_consent=user.consent_version == CONSENT_VERSION,
+    )
 
 
 @router.post(
@@ -34,7 +45,7 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-    return schemas.UserResponse(id=new_user.id, email=new_user.email, name=new_user.name)
+    return _user_response(new_user)
 
 
 @router.post("/login", dependencies=[Depends(limit_login)])
@@ -49,9 +60,7 @@ def login(data: schemas.UserLogin, db: Session = Depends(get_db)):
 
 @router.get("/me", response_model=schemas.UserResponse)
 def read_users_me(current_user: user_model.User = Depends(get_current_user)):
-    return schemas.UserResponse(
-        id=current_user.id, email=current_user.email, name=current_user.name
-    )
+    return _user_response(current_user)
 
 
 @router.delete("/me", status_code=204, dependencies=[Depends(limit_delete_account)])
@@ -71,4 +80,32 @@ def delete_account(
 
     db.query(measurements_model.BodyMeasurement).filter_by(user_id=current_user.id).delete()
     db.delete(current_user)
+    db.commit()
+
+
+@router.post("/me/consent", response_model=schemas.UserResponse)
+def grant_consent(
+    data: schemas.ConsentGrant,
+    db: Session = Depends(get_db),
+    current_user: user_model.User = Depends(get_current_user),
+):
+    """Record consent to photo processing, with the text version and the time."""
+    if data.version != CONSENT_VERSION:
+        raise HTTPException(
+            status_code=409, detail="The consent text has changed. Reload the page."
+        )
+    current_user.consent_version = data.version
+    current_user.consented_at = datetime.utcnow()
+    db.commit()
+    return _user_response(current_user)
+
+
+@router.delete("/me/consent", status_code=204)
+def withdraw_consent(
+    db: Session = Depends(get_db),
+    current_user: user_model.User = Depends(get_current_user),
+):
+    """Withdraw the consent. Saved measurements stay until the account is deleted."""
+    current_user.consent_version = None
+    current_user.consented_at = None
     db.commit()

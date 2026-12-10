@@ -10,6 +10,8 @@ PostgreSQL 15 (desde o commit `a5e5f34`, antes era SQLite). Acesso via SQLAlchem
 | `email` | String | único, indexado, obrigatório |
 | `name` | String | obrigatório |
 | `hashed_password` | String | bcrypt via passlib |
+| `consent_version` | String | versão do consentimento aceito; `NULL` sem consentimento (migration `0002`) |
+| `consented_at` | DateTime | quando aceitou (UTC) |
 
 ## `body_measurements`
 
