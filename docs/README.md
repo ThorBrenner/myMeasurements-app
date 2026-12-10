@@ -1,6 +1,6 @@
 # Documentação do myMeasurements-app
 
-Índice dos documentos do projeto. Estado descrito: **2026-12-09**, base no commit `e698508` mais as mudanças da Fase 0 (branch `feature/phase-0-foundation`, ainda sem commit). Onde algo não foi verificado no código, o documento diz isso explicitamente.
+Índice dos documentos do projeto. Estado descrito: **2026-12-10**; o registro de mudanças está em [12-progress.md](12-progress.md). Onde algo não foi verificado no código, o documento diz isso explicitamente.
 
 | Documento | Conteúdo |
 |---|---|

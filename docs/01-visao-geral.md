@@ -2,14 +2,15 @@
 
 ## Propósito
 
-Aplicação web que estima **medidas corporais** a partir de duas fotos do usuário (frontal e lateral) mais altura e peso. As fotos são convertidas em silhuetas e um modelo de IA (BMnet) prevê 14 medidas. O usuário guarda o histórico e acompanha a evolução.
+Aplicação web que estima **medidas corporais** a partir de duas fotos do usuário (frontal e lateral) mais altura e peso. As fotos são convertidas em silhuetas e um modelo (`ridge-v1`, sobre características de imagem do BMnet) estima 14 medidas. O usuário guarda o histórico e acompanha a evolução.
 
-## Estado atual (2026-12-09)
+## Estado atual (2026-12-10)
 
 - Projeto retomado após pausa. O fluxo ponta a ponta existe: cadastro/login, upload de fotos, predição, histórico, dashboard e perfil.
 - O pacote `Mobile` foi removido do repositório (commit `e698508`).
 - O modelo treinado está em `Backend/models/bmnet.pth`. **O código e os dados de treino não estão no repositório** (ver [07-ml-model.md](07-ml-model.md)).
-- Não há testes automatizados, CI nem migrations de banco.
+- Há testes de backend, CI e migrations Alembic; o frontend não tem testes.
+- A precisão com fotos reais **ainda não foi medida** (ver [15-protocolo-validacao-fotos-reais.md](15-protocolo-validacao-fotos-reais.md)).
 - Ainda não está publicado: URLs, segredos e CORS estão configurados para desenvolvimento (ver [10-divida-tecnica.md](10-divida-tecnica.md)).
 
 ## Objetivos

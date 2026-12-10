@@ -2,7 +2,7 @@
 
 Fases ordenadas por dependência. Cada fase só é marcada concluída com evidência (testes, métricas ou revisão) registrada em [12-progress.md](12-progress.md).
 
-## Fase 0: base de engenharia (concluída no código em 2026-12-09; falta validar Docker)
+## Fase 0: base de engenharia (concluída; Docker validado em 2026-12-09)
 
 - [x] `.env` fora do git; segredos por variável de ambiente (`SECRET_KEY`, `DATABASE_URL`, `CORS_ORIGINS`, senha do Postgres).
 - [x] `__pycache__`/`.pyc` fora do índice; endpoints legados quebrados removidos; `get_db`/`get_current_user` sem duplicação.
@@ -11,7 +11,8 @@ Fases ordenadas por dependência. Cada fase só é marcada concluída com evidê
 - [x] Alembic com a migration `0001`.
 - [x] Frontend: `VITE_API_URL`, sem log de token, sem proxy temporário.
 - [x] Commits locais, inclusive a formatação do legado em commit separado.
-- [ ] **Pendente:** `docker compose up --build` (e o commit dos arquivos Docker), primeira execução do CI no GitHub (exige push), `alembic stamp head` no banco local, `pre-commit install`.
+- [x] `docker compose up --build` validado e branch integrada à `main` (PR #15, 2026-12-10).
+- [ ] **Pendente:** conferir o resultado do CI no GitHub, `alembic stamp head` em banco local anterior ao Alembic, `pre-commit install`.
 
 Detalhes e evidências em [12-progress.md](12-progress.md).
 
@@ -30,22 +31,23 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 - [x] Modelo `ridge-v1` na API, com gênero opcional (ver 07-ml-model.md).
 - [x] Protocolo e script de avaliação com fotos reais ([15-protocolo-validacao-fotos-reais.md](15-protocolo-validacao-fotos-reais.md), `ml/eval_real.py`).
 - [ ] **Executar** a coleta (piloto de 5 pessoas, depois 30 ou mais) e registrar os resultados em 07-ml-model.md.
-- Normalização de entradas e alvos, gênero como entrada, backbone descongelado, augmentation.
-- Treino no Kaggle (GPU T4); comparar arquiteturas.
-- Validação com fotos reais e fita métrica (com consentimento).
+- [x] Normalização, gênero, backbone descongelado e augmentation testados (experimentos 1 a 3, ver 07-ml-model.md).
 - Mostrar incerteza ao usuário (±cm).
 
 ## Fase 3: serviço de inferência
 
 - Exportar para ONNX e servir em CPU.
-- Tirar a inferência do event loop; um único serviço compartilhado.
-- Limites de upload, rate limit, mensagens de erro seguras.
+- [x] Inferência fora do event loop; um único serviço compartilhado.
+- [x] Limites de upload e mensagens de erro seguras.
+- [ ] Rate limit.
 
 ## Fase 4: produto e publicação
 
 - Cliente de API central com `VITE_API_URL`; i18n PT-BR/EN.
 - Guia de captura das fotos na interface (pose, distância, fundo).
-- LGPD: consentimento, exclusão de conta e dados, política revisada.
+- [x] LGPD: exclusão de conta e dados; política reescrita conforme o comportamento real.
+- [ ] LGPD: consentimento antes do upload, contato e revisão jurídica.
+- [ ] Remover os dados fictícios do dashboard (dívida 31).
 - Hospedagem: frontend estático, backend em container, Postgres gerenciado, pesos no Hugging Face Hub.
 - HTTPS, CORS restrito, cookies seguros, monitoramento e backups.
 
