@@ -4,6 +4,11 @@ Registro vivo. Entradas novas no topo de cada seção. Não registrar trabalho q
 
 ## Estado atual
 
+- **2026-12-10 (Fase 3, branch `feature/phase-3-inference`, commits locais):**
+  - Limite de requisições em login, cadastro, upload e exclusão de conta. Corrigida uma regressão: a tela de login passara a exigir 8 caracteres e barrava contas antigas.
+  - Backbones em ONNX; API sem PyTorch. Medido no computador do autor (60 análises, sem rembg): importação 3,77 s para 0,35 s; mediana por análise 35,2 ms para 5,8 ms; pico de memória 657 MB para 441 MB. Paridade nas 1.684 fotos do Test A: 9,5e-4 cm no máximo.
+  - **Não verificado:** imagem Docker (Docker Desktop desligado).
+
 - **2026-12-10 (CI):** o job de backend falhava com `No module named 'app'` ao rodar `pytest` (as verificações locais usavam `python -m pytest`, que esconde o problema). Corrigido com `pythonpath` no `pyproject.toml`; reproduzido e conferido num clone limpo (53 passaram, 1 pulado por falta do `ridge_v1.npz`). PRs #15 e #16 já estão na `main`.
 - **2026-12-10 (branch `fix/privacy-and-hardening`, commits locais, sem push):** a Fase 0 e o `ridge-v1` entraram na `main` (PR #15).
   - API: erro 500 genérico; 413 acima de 10 MB por foto; 422 para arquivo que não é imagem ou acima de 64 MP; senha de 8 a 72 bytes; segmentação e inferência fora do event loop; `POST /measurements/` grava todos os campos.
@@ -71,7 +76,7 @@ Formato: contexto, decisão, consequências.
 
 - **Contexto**: o modelo é pequeno (31 MB) e o computador do autor não tem GPU forte.
 - **Decisão proposta**: treinar no Kaggle (GPU gratuita) e servir em CPU, preferencialmente via ONNX.
-- **Status**: não implementada.
+- **Status**: implementada em 2026-12-10 (onnxruntime; PyTorch fora de `requirements.txt`).
 
 ### ADR-004: Pesos de modelo fora do git (proposta, 2026-12-09)
 

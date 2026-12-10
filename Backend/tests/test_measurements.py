@@ -1,6 +1,6 @@
 import io
 
-import torch
+import numpy as np
 from PIL import Image
 
 from app.routers import measurements as measurements_router
@@ -59,8 +59,8 @@ def _png_bytes() -> bytes:
 def test_upload_photos_saves_predicted_measurements(client, auth_headers, monkeypatch):
     """The upload route wires image processing, prediction and persistence together."""
 
-    async def fake_process_image(_data: bytes) -> torch.Tensor:
-        return torch.zeros(3, 224, 224)
+    async def fake_process_image(_data: bytes) -> np.ndarray:
+        return np.zeros((3, 224, 224), np.float32)
 
     calls = {}
 

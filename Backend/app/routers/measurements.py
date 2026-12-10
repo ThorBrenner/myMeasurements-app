@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import get_current_user, get_db
 from app.core.config import settings
+from app.core.rate_limit import limit_upload
 from app.models import measurements as measurements_model
 from app.models import schemas
 from app.models.user import User
@@ -145,7 +146,7 @@ def delete_measurement(
     return {"message": "Measurement deleted successfully"}
 
 
-@router.post("/upload-photos")
+@router.post("/upload-photos", dependencies=[Depends(limit_upload)])
 async def upload_photos_and_calculate(
     height: float = Form(...),
     weight: float = Form(...),

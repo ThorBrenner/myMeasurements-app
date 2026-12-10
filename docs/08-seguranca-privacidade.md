@@ -32,13 +32,13 @@ O `.gitignore` agora ignora `.env` e `.env.*` (exceto `.env.example`).
 - JWT HS256 com expiração de 60 minutos, sem refresh token.
 - Token em `localStorage` fica exposto a XSS. Avaliar cookie `httpOnly` com `SameSite`.
 - `console.log` do token em `AuthContext.tsx`: **removido** (e os demais logs de depuração do arquivo).
-- Senha de 8 a 72 bytes no cadastro. Não há limite de tentativas de login.
+- Senha de 8 a 72 bytes no cadastro. Login, cadastro, upload e exclusão de conta têm limite de requisições ([04-api.md](04-api.md)).
 
 ## Upload de imagens
 
 - Aplicados: `MAX_IMAGE_SIZE` por foto (413), decodificação real da imagem e limite de 64 MP (422).
 - O limite de tamanho age depois que o corpo foi recebido: limitar também no proxy em produção.
-- `rembg` e PyTorch rodando na API fazem o endpoint caro: aplicar rate limit por usuário.
+- A análise de fotos é cara: limite de 20 por hora por usuário.
 
 ## Operação
 

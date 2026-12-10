@@ -233,14 +233,14 @@ def run(args: argparse.Namespace) -> None:
     # working directory, so point it at the model files and a scratch folder.
     os.environ.setdefault("DATABASE_URL", "sqlite://")
     os.environ.setdefault("SECRET_KEY", "eval-only")
-    os.environ["MODEL_PATH"] = str(Path(args.bmnet).resolve())
+    os.environ["FEATURES_MODEL_PATH"] = str(Path(args.features).resolve())
     os.environ["RIDGE_MODEL_PATH"] = str(Path(args.ridge).resolve())
     os.chdir(tempfile.mkdtemp(prefix="eval_real_"))
     sys.path.insert(0, str(ROOT / "Backend"))
     from app.services.image_service import MIN_MASK_CONFIDENCE, ImageService  # noqa: PLC0415
     from app.services.prediction_service import PredictionService  # noqa: PLC0415
     from app.services.ridge_model import lin_row, variant_for  # noqa: PLC0415
-    from app.services.silhouette import crop_to_square, to_tensor  # noqa: PLC0415
+    from app.services.silhouette import crop_to_square, to_input  # noqa: PLC0415
     from PIL import Image  # noqa: PLC0415
 
     images = ImageService()
@@ -266,7 +266,7 @@ def run(args: argparse.Namespace) -> None:
             mask = np.asarray(Image.open(mp).convert("L"))
             if view == "side" and args.flip_side:
                 mask = np.fliplr(mask)
-            tensors[view] = to_tensor(crop_to_square(mask))
+            tensors[view] = to_input(crop_to_square(mask))
         confs = {v: confidence.get(f"{cid}_{v}") for v in ("front", "side")}
         low = [v for v, x in confs.items() if x is not None and x < min_conf]
         status.append(
@@ -425,7 +425,7 @@ def main() -> None:
     )
     p.add_argument("--data", default=ROOT / "ml" / "data" / "real", type=Path)
     p.add_argument("--out", default=ROOT / "ml" / "runs", type=Path)
-    p.add_argument("--bmnet", default=ROOT / "Backend" / "models" / "bmnet.pth", type=Path)
+    p.add_argument("--features", default=ROOT / "Backend" / "models" / "backbones.onnx", type=Path)
     p.add_argument("--ridge", default=ROOT / "Backend" / "models" / "ridge_v1.npz", type=Path)
     p.add_argument("--init", action="store_true", help="create the empty CSV skeleton and exit")
     p.add_argument("--flip-side", action="store_true", help="mirror the side silhouette")

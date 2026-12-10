@@ -3,12 +3,11 @@ import logging
 import threading
 
 import numpy as np
-import torch
 from PIL import Image, ImageOps, UnidentifiedImageError
 from rembg import remove
 from starlette.concurrency import run_in_threadpool
 
-from .silhouette import crop_to_square, to_tensor
+from .silhouette import crop_to_square, to_input
 
 logger = logging.getLogger(__name__)
 
@@ -41,11 +40,11 @@ class ImageService:
 
     Pipeline: EXIF orientation -> background removal (rembg) -> binary
     silhouette -> crop to the silhouette and pad to a square -> normalized
-    tensor. The last two steps live in ``silhouette.py``, the same code the
+    network input. The last two steps live in ``silhouette.py``, the same code the
     model was trained with.
     """
 
-    async def process_image(self, image_data: bytes) -> torch.Tensor:
+    async def process_image(self, image_data: bytes) -> np.ndarray:
         """Process a photo in a worker thread, keeping the event loop free.
 
         Parameters
@@ -55,8 +54,8 @@ class ImageService:
 
         Returns
         -------
-        torch.Tensor
-            Float tensor of shape ``(3, 224, 224)`` ready for the backbones.
+        np.ndarray
+            ``float32`` array ``(3, 224, 224)`` ready for the backbones.
 
         Raises
         ------
@@ -67,13 +66,13 @@ class ImageService:
         """
         return await run_in_threadpool(self._process_sync, image_data)
 
-    def _process_sync(self, image_data: bytes) -> torch.Tensor:
+    def _process_sync(self, image_data: bytes) -> np.ndarray:
         """Blocking body of :meth:`process_image`."""
         try:
             crop = crop_to_square(self.extract_mask(image_data))
             if not crop.any():
                 raise NoPersonFoundError("No person was found in the photo")
-            return to_tensor(crop)
+            return to_input(crop)
         except (NoPersonFoundError, InvalidImageError):
             raise
         except Exception as e:

@@ -11,12 +11,10 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "Body Sim Learner AI"
 
-    # Model Settings
-    # BMnet checkpoint: only its frozen backbones are used (image features).
-    MODEL_PATH: str = "models/bmnet.pth"
-    # Linear + ridge-residual model written by ml/export_ridge.py (not in git).
+    # Model Settings. Neither file is in git: see ml/export_onnx.py (image
+    # features, from models/bmnet.pth) and ml/export_ridge.py (measurements).
+    FEATURES_MODEL_PATH: str = "models/backbones.onnx"
     RIDGE_MODEL_PATH: str = "models/ridge_v1.npz"
-    DEVICE: str = "cuda" if os.system("nvidia-smi") == 0 else "cpu"
 
     # Image Processing Settings
     IMAGE_SIZE: Tuple[int, int] = (224, 224)
@@ -34,12 +32,17 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed browser origins (CORS).
     CORS_ORIGINS: str = "http://localhost:8080,http://localhost"
 
+    # Request limits per address or user (see app/core/rate_limit.py).
+    RATE_LIMIT_ENABLED: bool = True
+
     # Directories
     UPLOAD_DIR: str = "uploads"
     TEMP_DIR: str = "temp"
 
     class Config:
         env_file = ".env"
+        # Old variables left in a .env file must not stop the app from starting.
+        extra = "ignore"
 
     @property
     def cors_origins_list(self) -> list[str]:

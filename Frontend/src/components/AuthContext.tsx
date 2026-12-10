@@ -10,7 +10,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
   deleteAccount: (password: string) => Promise<void>;
@@ -59,7 +59,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<void> => {
     setIsLoading(true);
     try {
       const res = await fetch(`${API_URL}/auth/login`, {
@@ -72,9 +72,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        console.error("Login failed:", errorData);
-        throw new Error(errorData.message || "Invalid credentials");
+        throw new Error(await readApiError(res, "Invalid credentials"));
       }
 
       const data = await res.json();
@@ -94,11 +92,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const userData = await userRes.json();
       setUser(userData);
       localStorage.setItem("user", JSON.stringify(userData));
-
-      return true;
-    } catch (err) {
-      console.error("Login error:", err);
-      return false;
     } finally {
       setIsLoading(false);
     }
@@ -120,9 +113,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         throw new Error(await readApiError(res, "Registration failed"));
       }
 
-      if (!(await login(email, password))) {
-        throw new Error("Account created, but the automatic login failed");
-      }
+      await login(email, password);
     } finally {
       setIsLoading(false);
     }

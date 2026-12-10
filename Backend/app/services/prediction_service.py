@@ -2,11 +2,11 @@ import logging
 import os
 from typing import Dict, Optional
 
-import torch
+import numpy as np
+import onnxruntime as ort
 from starlette.concurrency import run_in_threadpool
 
 from ..core.config import settings
-from ..models.bmnet import BMnet
 from .ridge_model import MEASURES, RidgeResidualModel
 
 logger = logging.getLogger(__name__)
@@ -15,18 +15,16 @@ logger = logging.getLogger(__name__)
 class PredictionService:
     """Body measurement predictions.
 
-    Image features come from the frozen MNASNet backbones stored in
-    ``bmnet.pth``; the measurements come from a linear + ridge-residual model
-    (``ridge_model.py``) loaded from ``RIDGE_MODEL_PATH``. The fully connected
-    head of BMnet is no longer used (see ``docs/07-ml-model.md``).
+    Image features come from the two frozen MNASNet backbones, exported to ONNX
+    by ``ml/export_onnx.py`` and loaded from ``FEATURES_MODEL_PATH``; the
+    measurements come from a linear + ridge-residual model (``ridge_model.py``)
+    loaded from ``RIDGE_MODEL_PATH``.
     """
 
     def __init__(self):
-        self.model: Optional[BMnet] = None
+        self.session: Optional[ort.InferenceSession] = None
         self.ridge: Optional[RidgeResidualModel] = None
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.measurement_columns = list(MEASURES)
-        logger.info(f"Using device: {self.device}")
 
     async def initialize(self):
         """Load the backbones and the ridge model."""
@@ -38,26 +36,26 @@ class PredictionService:
             raise
 
     async def _load_model(self):
-        """Load the backbone weights and the ridge artifact."""
-        for path in (settings.MODEL_PATH, settings.RIDGE_MODEL_PATH):
+        """Load the feature extractor and the ridge artifact."""
+        for path, script in (
+            (settings.FEATURES_MODEL_PATH, "ml/export_onnx.py"),
+            (settings.RIDGE_MODEL_PATH, "ml/export_ridge.py"),
+        ):
             if not os.path.exists(path):
-                raise FileNotFoundError(f"Model file not found at {path}")
+                raise FileNotFoundError(f"Model file not found at {path}; run {script}")
         try:
-            # The checkpoint already holds the backbone weights, so skip the
-            # ImageNet download.
-            self.model = BMnet(pretrained=False).to(self.device)
-            state_dict = torch.load(settings.MODEL_PATH, map_location=self.device)
-            self.model.load_state_dict(state_dict)
-            self.model.eval()
+            self.session = ort.InferenceSession(
+                settings.FEATURES_MODEL_PATH, providers=["CPUExecutionProvider"]
+            )
             self.ridge = RidgeResidualModel.from_npz(settings.RIDGE_MODEL_PATH)
-            logger.info(f"Loaded backbones from {settings.MODEL_PATH} and {self.ridge.name}")
+            logger.info(f"Loaded {settings.FEATURES_MODEL_PATH} and {self.ridge.name}")
         except Exception as e:
             logger.error(f"Error loading model: {e}")
             raise RuntimeError("Failed to load the prediction model") from e
 
     def is_model_loaded(self) -> bool:
-        """Check if the backbones and the ridge model are loaded."""
-        return self.model is not None and self.ridge is not None
+        """Check if the feature extractor and the ridge model are loaded."""
+        return self.session is not None and self.ridge is not None
 
     @property
     def model_name(self) -> str:
@@ -66,8 +64,8 @@ class PredictionService:
 
     async def predict(
         self,
-        front_tensor: torch.Tensor,
-        side_tensor: torch.Tensor,
+        front_image: np.ndarray,
+        side_image: np.ndarray,
         height: float,
         weight: float,
         gender: Optional[str] = None,
@@ -76,7 +74,7 @@ class PredictionService:
 
         Parameters
         ----------
-        front_tensor, side_tensor : torch.Tensor
+        front_image, side_image : np.ndarray
             Processed silhouettes ``(3, 224, 224)`` from ``ImageService``.
         height : float
             Height in cm.
@@ -87,13 +85,13 @@ class PredictionService:
             else uses height and weight only.
         """
         return await run_in_threadpool(
-            self._predict_sync, front_tensor, side_tensor, height, weight, gender
+            self._predict_sync, front_image, side_image, height, weight, gender
         )
 
     def _predict_sync(
         self,
-        front_tensor: torch.Tensor,
-        side_tensor: torch.Tensor,
+        front_image: np.ndarray,
+        side_image: np.ndarray,
         height: float,
         weight: float,
         gender: Optional[str],
@@ -103,10 +101,9 @@ class PredictionService:
             if not self.is_model_loaded():
                 raise RuntimeError("Model not loaded")
 
-            with torch.no_grad():
-                front = self.model.backbone_front(front_tensor.unsqueeze(0).to(self.device))
-                side = self.model.backbone_side(side_tensor.unsqueeze(0).to(self.device))
-                features = torch.cat([front, side], dim=1).cpu().numpy()[0]
+            features = self.session.run(
+                None, {"front": front_image[None], "side": side_image[None]}
+            )[0][0]
 
             raw = self.ridge.predict(features, height, weight, gender)
             return self._post_process_predictions(raw)

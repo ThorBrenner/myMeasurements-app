@@ -6,7 +6,7 @@
 |---|---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind, shadcn/ui | `Frontend/` |
 | Backend / API | FastAPI, SQLAlchemy, Uvicorn | `Backend/` |
-| Modelo de IA | PyTorch (BMnet), rembg (onnxruntime) | `Backend/app/models/bmnet.py`, `Backend/models/bmnet.pth` |
+| Modelo de IA | onnxruntime (features e rembg) + ridge em NumPy | `Backend/app/services/`, `Backend/models/backbones.onnx` |
 | Banco de dados | PostgreSQL 15 | serviço `postgres-db` no `docker-compose.yml` |
 | Servidor web do frontend | nginx (imagem de build) | `Frontend/Dockerfile` |
 

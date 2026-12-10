@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/components/AuthContext";
-import { validateEmail, validatePassword } from "@/lib/utils";
+import { validateEmail } from "@/lib/utils";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/api";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -32,8 +33,6 @@ export default function Login() {
 
     if (!password) {
       newErrors.password = "Password is required";
-    } else if (!validatePassword(password)) {
-      newErrors.password = "Password must be at least 6 characters";
     }
 
     setErrors(newErrors);
@@ -47,13 +46,12 @@ export default function Login() {
       return;
     }
 
-    const success = await login(email, password);
-
-    if (success) {
+    try {
+      await login(email, password);
       toast.success("Login successful!");
       navigate(from, { replace: true });
-    } else {
-      toast.error("Incorrect email or password");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 

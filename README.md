@@ -17,7 +17,7 @@ O backend do `myMeasurements-app` é construído em Python e utiliza machine lea
 ### Tecnologias do Backend
 
 - Python
-- `torch` e `torchvision` para operações de machine learning.
+- `onnxruntime` para a inferência (PyTorch só é usado em `ml/` e nos testes).
 - `fastapi` e `uvicorn` para a API REST.
 - `pillow` para manipulação de imagens.
 - `numpy` e `pandas` para manipulação de dados.

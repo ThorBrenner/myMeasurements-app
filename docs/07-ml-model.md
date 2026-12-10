@@ -2,6 +2,8 @@
 
 ## Modelo em produção: `ridge-v1` (2026-12-09)
 
+Em produção os backbones rodam em **ONNX** (`ml/export_onnx.py`, onnxruntime, CPU; a definição da rede está em `ml/bmnet.py`). Paridade com o PyTorch nas 1.684 fotos do Test A: diferença máxima de 4,5e-4 nas features e de 9,5e-4 cm nas medidas antes do arredondamento.
+
 A API **não usa mais a cabeça do BMnet**. Ela usa os backbones congelados do `bmnet.pth` apenas para extrair 2.560 features (frontal + lateral) e aplica `linear(altura, peso[, gênero]) + resíduo ridge(features)` (`Backend/app/services/ridge_model.py`, artefato `Backend/models/ridge_v1.npz`, gerado por `ml/export_ridge.py`). Motivo: nos experimentos 1 a 3 foi o modelo mais robusto (ver abaixo), roda em CPU e é determinístico.
 
 Pipeline: EXIF -> rembg -> máscara binária (`alpha > 127`) -> **recorte pela caixa da silhueta com preenchimento quadrado** -> 224x224 -> normalização ImageNet -> backbones -> ridge. O recorte e o tensor ficam em `Backend/app/services/silhouette.py`, que é cópia byte a byte de `ml/preprocess.py` (um teste falha se divergirem).
@@ -72,7 +74,7 @@ Hipótese sobre a origem: o conjunto de 14 medidas coincide com o dataset públi
 
 Pesquisa sobre alternativas de modelo, datasets e licenças: [14-modelo-datasets-estado-da-arte.md](14-modelo-datasets-estado-da-arte.md).
 
-`BMnet(pretrained=False)` constrói a rede sem baixar pesos ImageNet; é o que a API usa ao carregar o checkpoint. O padrão (`True`) continua valendo para treinar. Há um teste (`tests/test_model_contract.py`) que carrega o `bmnet.pth` real nessa arquitetura.
+`BMnet(pretrained=False)` constrói a rede sem baixar pesos ImageNet; é o que a exportação ONNX usa ao carregar o checkpoint. O padrão (`True`) continua valendo para treinar. Há um teste (`tests/test_model_contract.py`) que carrega o `bmnet.pth` real nessa arquitetura.
 
 ## Linha de base da Fase 1 (2026-12-09)
 
