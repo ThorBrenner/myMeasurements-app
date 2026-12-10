@@ -54,3 +54,14 @@ def test_token_signed_with_other_key_is_rejected(client, auth_headers):
     forged = jwt.encode(claims, "another-key", algorithm=settings.ALGORITHM)
     response = client.get("/auth/me", headers={"Authorization": f"Bearer {forged}"})
     assert response.status_code == 401
+
+
+def test_register_rejects_short_and_oversized_passwords(client):
+    for password in ("1234567", "x" * 73):
+        payload = {"email": "weak@example.com", "name": "Weak", "password": password}
+        assert client.post("/auth/register", json=payload).status_code == 422
+
+
+def test_login_with_oversized_password_is_rejected(client, auth_headers):
+    response = client.post("/auth/login", json={"email": "ana@example.com", "password": "x" * 200})
+    assert response.status_code == 401

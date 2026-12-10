@@ -1,10 +1,12 @@
 import io
 import logging
+import threading
 
 import numpy as np
 import torch
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
 from rembg import remove
+from starlette.concurrency import run_in_threadpool
 
 from .silhouette import crop_to_square, to_tensor
 
@@ -19,10 +21,19 @@ FOREGROUND_ALPHA = 10
 # test), a real person a crisp one (about 0.9). Heuristic: tuned on two images
 # only, see docs/07-ml-model.md.
 MIN_MASK_CONFIDENCE = 0.6
+# Largest accepted photo, in pixels. Covers 50 MP phone cameras and stops small
+# files that expand to huge bitmaps.
+MAX_IMAGE_PIXELS = 64_000_000
+# One segmentation at a time: each one is memory hungry.
+_segmentation_lock = threading.Lock()
 
 
 class NoPersonFoundError(ValueError):
     """Raised when background removal leaves no silhouette in the photo."""
+
+
+class InvalidImageError(ValueError):
+    """Raised when the upload is not a readable image or is too large."""
 
 
 class ImageService:
@@ -35,7 +46,7 @@ class ImageService:
     """
 
     async def process_image(self, image_data: bytes) -> torch.Tensor:
-        """Process a photo.
+        """Process a photo in a worker thread, keeping the event loop free.
 
         Parameters
         ----------
@@ -51,13 +62,19 @@ class ImageService:
         ------
         NoPersonFoundError
             If no silhouette is found after removing the background.
+        InvalidImageError
+            If the bytes are not a readable image or the image is too large.
         """
+        return await run_in_threadpool(self._process_sync, image_data)
+
+    def _process_sync(self, image_data: bytes) -> torch.Tensor:
+        """Blocking body of :meth:`process_image`."""
         try:
             crop = crop_to_square(self.extract_mask(image_data))
             if not crop.any():
                 raise NoPersonFoundError("No person was found in the photo")
             return to_tensor(crop)
-        except NoPersonFoundError:
+        except (NoPersonFoundError, InvalidImageError):
             raise
         except Exception as e:
             logger.error(f"Error processing image: {e}")
@@ -69,10 +86,9 @@ class ImageService:
         Unlike :meth:`extract_mask` this never rejects a photo; it is meant for
         tools that want to inspect or recalibrate the confidence threshold.
         """
-        image = ImageOps.exif_transpose(Image.open(io.BytesIO(image_data)))
-        if image.mode != "RGB":
-            image = image.convert("RGB")
-        segmented = self._remove_background(image)
+        image = self._open_image(image_data)
+        with _segmentation_lock:
+            segmented = self._remove_background(image)
         return self._create_body_mask(segmented), self._mask_confidence(segmented)
 
     def extract_mask(self, image_data: bytes) -> np.ndarray:
@@ -100,6 +116,18 @@ class ImageService:
                 "Use a plain background and show your full body."
             )
         return mask
+
+    def _open_image(self, image_data: bytes) -> Image.Image:
+        """Decode the upload into an upright RGB image."""
+        try:
+            image = Image.open(io.BytesIO(image_data))
+            width, height = image.size
+            if width * height > MAX_IMAGE_PIXELS:
+                raise InvalidImageError("The photo resolution is too large")
+            image = ImageOps.exif_transpose(image)
+            return image if image.mode == "RGB" else image.convert("RGB")
+        except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
+            raise InvalidImageError("The file is not a valid image") from e
 
     def _remove_background(self, image: Image.Image) -> Image.Image:
         """Remove the background and return an RGBA image (alpha = body)."""

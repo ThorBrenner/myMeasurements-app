@@ -24,7 +24,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain_password: str, hashed: str) -> bool:
-    return pwd_context.verify(plain_password, hashed)
+    try:
+        return pwd_context.verify(plain_password, hashed)
+    except ValueError:  # e.g. longer than bcrypt accepts
+        return False
 
 
 def create_access_token(data: dict, expires_delta: timedelta = None):

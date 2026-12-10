@@ -1,7 +1,11 @@
 from datetime import datetime
 from typing import Dict, Optional
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+PASSWORD_MIN_LENGTH = 8
+# bcrypt only reads the first 72 bytes of a password.
+PASSWORD_MAX_BYTES = 72
 
 
 class PredictionResponse(BaseModel):
@@ -35,7 +39,14 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    password: str
+    password: str = Field(min_length=PASSWORD_MIN_LENGTH)
+
+    @field_validator("password")
+    @classmethod
+    def _fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > PASSWORD_MAX_BYTES:
+            raise ValueError(f"Password must be at most {PASSWORD_MAX_BYTES} bytes")
+        return value
 
 
 class UserLogin(BaseModel):

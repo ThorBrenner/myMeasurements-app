@@ -1,4 +1,4 @@
-import { API_URL } from "@/lib/api";
+import { API_URL, readApiError } from "@/lib/api";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface User {
@@ -11,7 +11,7 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<boolean>;
-  register: (email: string, password: string, name: string) => Promise<boolean>;
+  register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
   isLoading: boolean;
 }
@@ -103,7 +103,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const register = async (email: string, password: string, name: string): Promise<boolean> => {
+  const register = async (email: string, password: string, name: string): Promise<void> => {
     setIsLoading(true);
     try {
       const res = await fetch(`${API_URL}/auth/register`, {
@@ -116,14 +116,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       if (!res.ok) {
-        throw new Error("Registration failed");
+        throw new Error(await readApiError(res, "Registration failed"));
       }
 
-      const success = await login(email, password);
-      return success;
-    } catch (err) {
-      console.error(err);
-      return false;
+      if (!(await login(email, password))) {
+        throw new Error("Account created, but the automatic login failed");
+      }
     } finally {
       setIsLoading(false);
     }

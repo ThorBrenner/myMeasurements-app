@@ -3,6 +3,7 @@ import os
 from typing import Dict, Optional
 
 import torch
+from starlette.concurrency import run_in_threadpool
 
 from ..core.config import settings
 from ..models.bmnet import BMnet
@@ -71,7 +72,7 @@ class PredictionService:
         weight: float,
         gender: Optional[str] = None,
     ) -> Dict[str, float]:
-        """Predict the 14 measurements in cm for one person.
+        """Predict the 14 measurements in cm for one person, off the event loop.
 
         Parameters
         ----------
@@ -85,6 +86,19 @@ class PredictionService:
             ``"male"`` or ``"female"`` uses the gender-aware model; anything
             else uses height and weight only.
         """
+        return await run_in_threadpool(
+            self._predict_sync, front_tensor, side_tensor, height, weight, gender
+        )
+
+    def _predict_sync(
+        self,
+        front_tensor: torch.Tensor,
+        side_tensor: torch.Tensor,
+        height: float,
+        weight: float,
+        gender: Optional[str],
+    ) -> Dict[str, float]:
+        """Blocking body of :meth:`predict`."""
         try:
             if not self.is_model_loaded():
                 raise RuntimeError("Model not loaded")
