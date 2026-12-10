@@ -84,11 +84,16 @@ const getMeasurementColor = (index: number): string => {
 /** A measurement row as returned by the API (numeric fields may be null). */
 type RawMeasurement = { timestamp: string } & Record<string, string | number | null>;
 
+/** Format an API timestamp, which is UTC but carries no zone suffix. */
+const formatMeasuredAt = (timestamp: string): string =>
+  new Date(/(Z|[+-]\d\d:\d\d)$/.test(timestamp) ? timestamp : `${timestamp}Z`).toLocaleDateString();
+
 export const MeasurementDisplay = ({
   measurements: propMeasurements,
 }: {
-  measurements?: Record<string, number>;
+  measurements?: Record<string, number> & { timestamp?: string };
 }) => {
+  const [measuredAt, setMeasuredAt] = useState<string | undefined>(propMeasurements?.timestamp);
   const [measurements, setMeasurements] = useState<Record<string, number> | null>(null);
   const [isLoading, setIsLoading] = useState(!propMeasurements);
 
@@ -124,6 +129,7 @@ export const MeasurementDisplay = ({
       if (!response.ok) throw new Error("Failed to fetch measurements");
 
       const data: RawMeasurement[] = await response.json();
+      if (data.length === 0) return;
       const latest = data.reduce((a, b) => (new Date(a.timestamp) > new Date(b.timestamp) ? a : b));
 
       const converted = Object.fromEntries(
@@ -136,6 +142,7 @@ export const MeasurementDisplay = ({
       ) as Record<string, number>;
 
       setMeasurements(filtered);
+      setMeasuredAt(latest.timestamp);
     } catch (e) {
       console.error(e);
       toast.error("Error loading measurements");
@@ -148,7 +155,11 @@ export const MeasurementDisplay = ({
     <Card>
       <CardHeader>
         <CardTitle>Latest Body Measurements</CardTitle>
-        <CardDescription>Showing your most recent measurements</CardDescription>
+        <CardDescription>
+          {measuredAt
+            ? `Measured on ${formatMeasuredAt(measuredAt)}`
+            : "Showing your most recent measurements"}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (

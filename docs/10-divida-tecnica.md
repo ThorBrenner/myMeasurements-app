@@ -56,7 +56,7 @@ Levantamento em 2026-12-09, atualizado ao fim da Fase 0 (mesma data). Itens "Res
 | 28 | `Backend/Dockerfile` usava Python 3.9, mas o código foi desenvolvido em 3.10 | Atualizado para 3.10 |
 | 29 | Sem `.dockerignore` em `Backend/` e `Frontend/` (o da raiz não vale para esses contextos): `.env` ia para a imagem | **Resolvido (Fase 0)** |
 | 30 | `BodyViewer3D` e textos sem i18n | Fase 4 |
-| 31 | **P0.** O dashboard mostra dados inventados como reais: tempo "2.3 seconds", "Accuracy Score 94.2%", "BodySim v2.1" e tamanho de roupa "M" para qualquer pessoa; a data exibida é a de hoje, não a da análise | `Frontend/src/pages/Dashboard.tsx` |
+| 31 | **Resolvido.** O dashboard mostrava tempo, "acurácia", versão de modelo e tamanho de roupa inventados. Restam os botões "Share" e "Export", sem função | `Frontend/src/pages/Dashboard.tsx` |
 | 32 | **P0.** Sem limite de requisições (login e upload) | backend ou proxy |
 | 33 | A landing page promete modelo 3D e medidas precisas, sem validação com fotos reais | `Frontend/src/pages/Index.tsx` |
 | 34 | Sem `.gitattributes`: com `core.autocrlf=true` no Windows, `prettier --check` local acusa arquivos não alterados | raiz do repositório |

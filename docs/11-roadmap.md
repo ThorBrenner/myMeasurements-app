@@ -47,7 +47,7 @@ Detalhes e evidências em [12-progress.md](12-progress.md).
 - Guia de captura das fotos na interface (pose, distância, fundo).
 - [x] LGPD: exclusão de conta e dados; política reescrita conforme o comportamento real.
 - [ ] LGPD: consentimento antes do upload, contato e revisão jurídica.
-- [ ] Remover os dados fictícios do dashboard (dívida 31).
+- [x] Dados fictícios removidos do dashboard (dívida 31).
 - Hospedagem: frontend estático, backend em container, Postgres gerenciado, pesos no Hugging Face Hub.
 - HTTPS, CORS restrito, cookies seguros, monitoramento e backups.
 
